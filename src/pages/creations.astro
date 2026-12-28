@@ -1,0 +1,830 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CursorHalo from '../components/CursorHalo.astro';
+import Header from '../components/Header.astro';
+import ConnectFooter from '../components/ConnectFooter.astro';
+import TiltPassCard from '../components/TiltPassCard';
+import GithubActivityCard from '../components/GithubActivityCard';
+import { SITE, VIDEO_WORKS, MERCH_CARDS, MEDIA } from '../data/site';
+import { GITHUB_REPOS } from '../data/creations';
+
+const lixiangCover = MEDIA.images['video-lixiang'];
+---
+
+<BaseLayout
+  title={`造物 · ${SITE.siteName}`}
+  description="Open-source projects, live GitHub activity, featured videos, and interactive 3D tilt cards."
+>
+  <CursorHalo />
+  <Header solid={true} />
+
+  <main id="main" class="subpage-main">
+    <section class="page-hero" aria-labelledby="creations-page-title">
+      <div class="container page-hero-inner">
+        <p class="page-hero-eyebrow" data-i18n="creations.eyebrow">Creations</p>
+        <h1 class="page-hero-title" id="creations-page-title" data-i18n="creations.title">造物</h1>
+      </div>
+    </section>
+
+    <div class="container subpage-body creations-shell">
+      <!-- 1. Open Source Projects -->
+      <section class="creations-block" aria-labelledby="oss-heading">
+        <header class="block-head reveal">
+          <div class="section-heading-group">
+            <h2 id="oss-heading" data-i18n="creations.ossTitle">开源项目</h2>
+            <span class="section-en" data-i18n="creations.ossSub" aria-hidden="true">Open Source</span>
+          </div>
+          <a
+            class="section-more-link"
+            href={SITE.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-i18n="creations.ossMore"
+          >
+            GitHub 主页 ↗
+          </a>
+        </header>
+
+        <div class="repo-grid">
+          {
+            GITHUB_REPOS.map((repo, idx) => (
+              <a
+                class="repo-card reveal"
+                style={`--reveal-delay: ${idx * 80}ms;`}
+                href={repo.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <div class="repo-top">
+                  <div class="repo-title-row">
+                    <h3>{repo.name}</h3>
+                    <span class="repo-vis">{repo.visibility}</span>
+                  </div>
+                  <span class="repo-arrow" aria-hidden="true">↗</span>
+                </div>
+
+                <p class="repo-summary">{repo.summary}</p>
+                <p class="repo-desc-en">{repo.descriptionEn}</p>
+
+                <div class="repo-tags">
+                  {repo.tags.map((tag) => <span class="repo-tag">{tag}</span>)}
+                </div>
+
+                <div class="repo-foot">
+                  <span class="repo-lang">
+                    <i class="lang-dot" style={`background: ${repo.langColor};`} aria-hidden="true" />
+                    {repo.language}
+                  </span>
+                  <span class="repo-stars tabular">
+                    ★ <span data-repo-stars={repo.name}>{repo.stars}</span>
+                  </span>
+                  <span class="repo-updated tabular">{repo.updated}</span>
+                </div>
+              </a>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- 2. Recent GitHub Contribution Activity -->
+      <section class="creations-block" aria-labelledby="activity-heading">
+        <header class="block-head reveal">
+          <div class="section-heading-group">
+            <h2 id="activity-heading" data-i18n="creations.activityTitle">近期活跃</h2>
+            <span class="section-en" data-i18n="creations.activitySub" aria-hidden="true">Contribution Activity</span>
+          </div>
+        </header>
+
+        <div class="glass-panel reveal">
+          <GithubActivityCard client:visible username={SITE.githubUser} />
+        </div>
+      </section>
+
+      <!-- 3. Recent Videos -->
+      <section class="creations-block" aria-labelledby="videos-heading">
+        <header class="block-head reveal">
+          <div class="section-heading-group">
+            <h2 id="videos-heading" data-i18n="creations.videosTitle">近期视频</h2>
+            <span class="section-en" data-i18n="creations.videosSub" aria-hidden="true">Recent Videos</span>
+          </div>
+          <a
+            class="section-more-link"
+            href="https://space.bilibili.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-i18n="creations.videosMore"
+          >
+            哔哩哔哩空间 ↗
+          </a>
+        </header>
+
+        <div class="videos-split">
+          <figure class="video-lead-card reveal">
+            <a
+              class="video-lead-link"
+              href="https://example.com/video-1"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Watch featured demo video"
+            >
+              <img
+                src={lixiangCover.src}
+                alt="Featured video cover"
+                width={lixiangCover.width}
+                height={lixiangCover.height}
+                loading="lazy"
+                decoding="async"
+              />
+            </a>
+            <figcaption class="video-lead-cap">
+              <strong>Featured Video Demo</strong>
+              <span>Replace with your video title &amp; link ↗</span>
+            </figcaption>
+          </figure>
+
+          <ul class="videos-list">
+            {
+              VIDEO_WORKS.map((work, idx) => (
+                <li class="reveal" style={`--reveal-delay: ${idx * 70}ms;`}>
+                  <a class="video-item" href={work.href} target="_blank" rel="noopener noreferrer">
+                    <div class="video-item-main">
+                      <h3>{work.title}</h3>
+                      <p>{work.note}</p>
+                    </div>
+                    <div class="video-item-meta">
+                      <span class="video-cat">{work.category}</span>
+                      <strong class="tabular">{work.views}</strong>
+                    </div>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </section>
+
+      <!-- 4. Recent Merch & Physical Artifacts -->
+      <section class="creations-block echo-section" aria-labelledby="merch-heading">
+        <header class="block-head reveal">
+          <div class="section-heading-group">
+            <h2 id="merch-heading" data-i18n="creations.merchTitle">近期周边</h2>
+            <span class="section-en" data-i18n="creations.merchSub" aria-hidden="true">Physical Artifacts</span>
+          </div>
+          <p class="block-hint" data-i18n="echo.desc">移动指针即可感受光效。</p>
+        </header>
+
+        <div class="echo-merch-grid reveal">
+          {
+            MERCH_CARDS.map((card) => (
+              <TiltPassCard
+                client:visible
+                title={card.title}
+                subtitle={card.subtitle}
+                spec={card.spec}
+                src={card.src}
+                width={card.width}
+                height={card.height}
+                orientation={card.orientation}
+              />
+            ))
+          }
+        </div>
+      </section>
+    </div>
+
+    <ConnectFooter showConnect={false} />
+  </main>
+</BaseLayout>
+
+<style>
+  .creations-shell {
+    display: grid;
+    gap: clamp(44px, 6vw, 72px);
+  }
+
+  .block-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px 20px;
+    margin-bottom: clamp(18px, 2.6vw, 26px);
+  }
+
+  .block-head h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 2.4vw, 1.95rem);
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .block-hint {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+  }
+
+  /* Open Source Repo Cards */
+  .repo-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(18px, 2.4vw, 26px);
+  }
+
+  .repo-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: clamp(20px, 2.4vw, 26px);
+    border-radius: var(--radius-lg);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-soft), inset 0 1px 0 var(--rim-highlight);
+    overflow: hidden;
+    transition:
+      transform 240ms var(--ease-out),
+      border-color 240ms var(--ease-out),
+      box-shadow 240ms var(--ease-out);
+  }
+
+  .repo-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 16%;
+    right: 16%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(132, 197, 240, 0.42), transparent);
+    opacity: 0.7;
+    transition: opacity 240ms var(--ease-out);
+  }
+
+  .repo-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent-azure-bright);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .repo-card:hover::before {
+    opacity: 1;
+  }
+
+  .repo-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .repo-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .repo-title-row h3 {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 1.04rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .repo-vis {
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(108, 192, 245, 0.32);
+    background: var(--accent-azure-soft);
+    color: var(--accent-azure-bright);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  :global(html[data-theme='day']) .repo-vis {
+    color: var(--accent-azure);
+  }
+
+  .repo-arrow {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    background: var(--accent-azure-soft);
+    color: var(--accent-azure-bright);
+    font-size: 0.86rem;
+    font-weight: 600;
+    flex-shrink: 0;
+    transition: transform 200ms var(--ease-out);
+  }
+
+  :global(html[data-theme='day']) .repo-arrow {
+    color: var(--accent-azure);
+  }
+
+  .repo-card:hover .repo-arrow {
+    transform: translate(2px, -2px);
+  }
+
+  .repo-summary {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.72;
+    color: var(--text-secondary);
+  }
+
+  .repo-desc-en {
+    margin: 0;
+    font-size: 0.76rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+  }
+
+  :global(html[data-lang='en']) .repo-summary {
+    display: none;
+  }
+
+  :global(html[data-lang='en']) .repo-desc-en {
+    font-size: 0.86rem;
+    line-height: 1.7;
+    color: var(--text-secondary);
+  }
+
+  .repo-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 4px;
+  }
+
+  .repo-tag {
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface-solid);
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+  }
+
+  .repo-foot {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border-subtle);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .repo-lang {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .lang-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .repo-stars {
+    color: var(--accent-gold);
+    font-weight: 600;
+  }
+
+  .repo-updated {
+    margin-left: auto;
+  }
+
+  /* GitHub Contribution Activity Panel */
+  .glass-panel {
+    position: relative;
+    padding: clamp(20px, 2.8vw, 30px);
+    border-radius: var(--radius-lg);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-soft), inset 0 1px 0 var(--rim-highlight);
+    overflow: hidden;
+  }
+
+  .glass-panel::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 16%;
+    right: 16%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(132, 197, 240, 0.42), transparent);
+  }
+
+  .glass-panel :global(.gh-activity-wrap) {
+    display: grid;
+    gap: 18px;
+  }
+
+  .glass-panel :global(.gh-summary-row) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .glass-panel :global(.gh-summary-left) {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+  }
+
+  .glass-panel :global(.gh-summary-left strong) {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .glass-panel :global(.gh-live-dot) {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    align-self: center;
+  }
+
+  .glass-panel :global(.gh-live-dot[data-live='true']) {
+    background: #6cc0f5;
+    box-shadow: 0 0 10px rgba(108, 192, 245, 0.7);
+  }
+
+  .glass-panel :global(.gh-profile-link) {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--accent-azure);
+  }
+
+  .glass-panel :global(.gh-heatmap-panel) {
+    padding: 16px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface-solid);
+    display: grid;
+    gap: 12px;
+  }
+
+  .glass-panel :global(.gh-heatmap-scroll) {
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .glass-panel :global(.gh-heatmap-grid) {
+    display: inline-grid;
+    grid-auto-flow: column;
+    gap: 5px;
+  }
+
+  .glass-panel :global(.gh-heatmap-col) {
+    display: grid;
+    grid-template-rows: repeat(7, 13px);
+    gap: 5px;
+  }
+
+  .glass-panel :global(.gh-cell) {
+    width: 13px;
+    height: 13px;
+    border-radius: 3.5px;
+    display: block;
+    transition: transform 140ms var(--ease-out);
+  }
+
+  .glass-panel :global(.gh-cell:hover) {
+    transform: scale(1.25);
+  }
+
+  .glass-panel :global(.gh-cell.level-0) {
+    background: rgba(130, 155, 196, 0.14);
+  }
+
+  .glass-panel :global(.gh-cell.level-1) {
+    background: rgba(108, 192, 245, 0.38);
+  }
+
+  .glass-panel :global(.gh-cell.level-2) {
+    background: rgba(108, 192, 245, 0.78);
+  }
+
+  .glass-panel :global(.gh-cell.level-3) {
+    background: rgba(248, 214, 141, 0.82);
+  }
+
+  .glass-panel :global(.gh-cell.level-4) {
+    background: #f5b942;
+    box-shadow: 0 0 8px rgba(245, 185, 66, 0.45);
+  }
+
+  .glass-panel :global(.gh-heatmap-foot) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+  }
+
+  .glass-panel :global(.gh-legend) {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .glass-panel :global(.gh-events-list) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .glass-panel :global(.gh-event-item) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface-solid);
+    font-size: 0.84rem;
+    transition: transform 180ms var(--ease-out), border-color 180ms var(--ease-out);
+  }
+
+  .glass-panel :global(.gh-event-item:hover) {
+    transform: translateX(3px);
+    border-color: var(--accent-azure-bright);
+  }
+
+  .glass-panel :global(.gh-event-star.is-azure) {
+    color: #6cc0f5;
+  }
+
+  .glass-panel :global(.gh-event-star.is-gold) {
+    color: #f8d68d;
+  }
+
+  .glass-panel :global(.gh-event-body) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .glass-panel :global(.gh-event-action) {
+    color: var(--text-secondary);
+  }
+
+  .glass-panel :global(.gh-event-repo) {
+    font-weight: 600;
+    color: var(--accent-azure);
+    overflow-wrap: anywhere;
+  }
+
+  .glass-panel :global(.gh-event-time) {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  /* Recent Videos */
+  .videos-split {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr);
+    gap: clamp(20px, 2.8vw, 32px);
+    align-items: start;
+  }
+
+  .video-lead-card {
+    margin: 0;
+    padding: 14px;
+    border-radius: var(--radius-lg);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-soft), inset 0 1px 0 var(--rim-highlight);
+    transition: transform 240ms var(--ease-out), border-color 240ms var(--ease-out);
+  }
+
+  .video-lead-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent-azure-bright);
+  }
+
+  .video-lead-link {
+    display: block;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+  }
+
+  .video-lead-link img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 380ms var(--ease-out);
+  }
+
+  .video-lead-card:hover .video-lead-link img {
+    transform: scale(1.04);
+  }
+
+  .video-lead-cap {
+    display: grid;
+    gap: 4px;
+    padding: 12px 4px 2px;
+  }
+
+  .video-lead-cap strong {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .video-lead-cap span {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+
+  .videos-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 12px;
+  }
+
+  .video-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 18px;
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-soft);
+    transition: transform 200ms var(--ease-out), border-color 200ms var(--ease-out);
+  }
+
+  .video-item:hover {
+    transform: translateX(4px);
+    border-color: var(--accent-azure-bright);
+  }
+
+  .video-item-main h3 {
+    margin: 0 0 4px;
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .video-item-main p {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+  }
+
+  .video-item-meta {
+    display: grid;
+    justify-items: end;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .video-cat {
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--accent-azure-soft);
+    color: var(--accent-azure);
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+
+  .video-item-meta strong {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  /* Merch Tilt Cards (matching EchoMerch) */
+  .echo-merch-grid {
+    display: grid;
+    grid-template-columns: 0.92fr 1.2fr 0.92fr;
+    gap: clamp(20px, 3vw, 36px);
+    align-items: stretch;
+  }
+
+  .echo-section :global(.echo-merch-item) {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .echo-section :global(.tilt-stage) {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(20px, 2.8vw, 30px);
+    border-radius: var(--radius-md);
+    background:
+      radial-gradient(circle at 50% 28%, var(--accent-azure-soft), transparent 64%),
+      radial-gradient(circle at 50% 82%, var(--accent-gold-soft), transparent 58%),
+      var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-soft), inset 0 1px 0 var(--rim-highlight);
+    height: 312px;
+    overflow: hidden;
+  }
+
+  .echo-section :global(.tilt-card) {
+    position: relative;
+    display: block;
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    overflow: hidden;
+    filter: drop-shadow(0 14px 26px rgba(14, 24, 46, 0.24));
+    transform-style: preserve-3d;
+    touch-action: pan-y;
+    cursor: default;
+    transition: transform 200ms var(--ease-out), filter 220ms var(--ease-out);
+    max-width: 100%;
+  }
+
+  .echo-section :global(.tilt-card.is-active) {
+    filter: drop-shadow(0 22px 38px rgba(14, 24, 46, 0.34));
+    transition: transform 80ms linear, filter 220ms var(--ease-out);
+  }
+
+  .echo-section :global(.echo-merch-portrait .tilt-card img) {
+    max-height: 256px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+  }
+
+  .echo-section :global(.echo-merch-landscape .tilt-card img) {
+    width: 100%;
+    max-width: 380px;
+    height: auto;
+    object-fit: contain;
+  }
+
+  .echo-section :global(.holo-sheen) {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    mix-blend-mode: hard-light;
+    transition: opacity 180ms var(--ease-out);
+  }
+
+  .echo-section :global(.echo-merch-copy h3) {
+    margin: 0;
+    font-size: var(--text-body);
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .echo-section :global(.echo-merch-copy p) {
+    margin: 4px 0 6px;
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+  }
+
+  .echo-section :global(.echo-merch-copy span) {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 980px) {
+    .repo-grid,
+    .videos-split,
+    .echo-merch-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .glass-panel :global(.gh-events-list) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

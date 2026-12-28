@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CursorHalo from '../components/CursorHalo.astro';
+import Header from '../components/Header.astro';
+import HeroStage from '../components/HeroStage.astro';
+import DualPersona from '../components/DualPersona.astro';
+import FursuitShowcase from '../components/FursuitShowcase.astro';
+import ArtAndStickers from '../components/ArtAndStickers.astro';
+import ArticlesPreview from '../components/ArticlesPreview.astro';
+import EchoMerch from '../components/EchoMerch.astro';
+import StageAndTimeline from '../components/StageAndTimeline.astro';
+import ConnectFooter from '../components/ConnectFooter.astro';
+import LightboxModal from '../components/LightboxModal';
+---
+
+<BaseLayout>
+  <CursorHalo />
+  <Header />
+  <main id="main">
+    <HeroStage />
+    <DualPersona />
+    <FursuitShowcase />
+    <ArtAndStickers />
+    <ArticlesPreview />
+    <EchoMerch />
+    <StageAndTimeline />
+    <ConnectFooter />
+  </main>
+  <LightboxModal client:idle />
+</BaseLayout>

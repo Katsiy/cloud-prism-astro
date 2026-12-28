@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1008" width="1200" height="1008">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#283c63"/>
+      <stop offset="55%" stop-color="#5f7fa8"/>
+      <stop offset="100%" stop-color="#f8d68d"/>
+    </linearGradient>
+    <linearGradient id="gem" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.08"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.38" r="0.48">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#bg)"/>
+  <rect width="100%" height="100%" fill="url(#glow)"/>
+  <path d="M0,786 C300,665 540,847 840,726 C1020,655 1128,746 1200,706 L1200,1008 L0,1008 Z" fill="#ffffff" fill-opacity="0.12"/>
+  <polygon points="600,282 758,484 600,686 442,484" fill="url(#gem)" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.5"/>
+<line x1="600" y1="282" x2="600" y2="686" stroke="#ffffff" stroke-opacity="0.38" stroke-width="1"/>
+<line x1="442" y1="484" x2="758" y2="484" stroke="#ffffff" stroke-opacity="0.38" stroke-width="1"/>
+  <text x="600" y="867" text-anchor="middle" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="48" font-weight="600" fill="#ffffff" fill-opacity="0.92">Chibi Demo 02</text><text x="600" y="910" text-anchor="middle" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="26" fill="#e8f1ff" fill-opacity="0.78" letter-spacing="0.08em">FULL PREVIEW</text>
+</svg>

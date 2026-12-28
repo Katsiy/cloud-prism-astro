@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1a2d52"/>
+      <stop offset="55%" stop-color="#3f6899"/>
+      <stop offset="100%" stop-color="#edd59a"/>
+    </linearGradient>
+    <linearGradient id="gem" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.08"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.38" r="0.48">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#bg)"/>
+  <rect width="100%" height="100%" fill="url(#glow)"/>
+  <path d="M0,624 C300,528 540,672 840,576 C1020,520 1128,592 1200,560 L1200,800 L0,800 Z" fill="#ffffff" fill-opacity="0.12"/>
+  <polygon points="600,224 725,384 600,544 475,384" fill="url(#gem)" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.5"/>
+<line x1="600" y1="224" x2="600" y2="544" stroke="#ffffff" stroke-opacity="0.38" stroke-width="1"/>
+<line x1="475" y1="384" x2="725" y2="384" stroke="#ffffff" stroke-opacity="0.38" stroke-width="1"/>
+  <text x="600" y="688" text-anchor="middle" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="38" font-weight="600" fill="#ffffff" fill-opacity="0.92">Harbor Glow</text><text x="600" y="723" text-anchor="middle" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="21" fill="#e8f1ff" fill-opacity="0.78" letter-spacing="0.08em">DEMO PHOTO</text>
+</svg>

@@ -1,0 +1,29 @@
+{
+  "name": "cloud-prism-astro",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "A serene, dual-theme personal site template built with Astro 5, React 19, TypeScript, and Cloudflare Pages + D1.",
+  "license": "SEE LICENSE IN LICENSE",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "tsc --noEmit",
+    "deploy": "astro build && wrangler pages deploy ./dist --project-name cloud-prism"
+  },
+  "dependencies": {
+    "@astrojs/react": "^4.2.1",
+    "astro": "^5.5.0",
+    "lucide-react": "^0.475.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "typescript": "^5.8.2",
+    "wrangler": "^4.86.0"
+  }
+}

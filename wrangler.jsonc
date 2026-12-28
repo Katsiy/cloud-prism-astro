@@ -1,0 +1,13 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "cloud-prism",
+  "compatibility_date": "2026-12-25",
+  "pages_build_output_dir": "./dist",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "cloud-prism-guestbook",
+      "database_id": "YOUR_D1_DATABASE_ID"
+    }
+  ]
+}

@@ -1,0 +1,394 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CursorHalo from '../components/CursorHalo.astro';
+import Header from '../components/Header.astro';
+import ConnectFooter from '../components/ConnectFooter.astro';
+import { SITE, EXTENDED_ARTWORKS, MEDIA } from '../data/site';
+
+const filters = [
+  { key: 'all', label: `全部 (${EXTENDED_ARTWORKS.length})` },
+  {
+    key: 'sheet',
+    label: `设定图 (${EXTENDED_ARTWORKS.filter((i) => i.category === 'sheet').length})`,
+  },
+  {
+    key: 'normal',
+    label: `正比 (${EXTENDED_ARTWORKS.filter((i) => i.category === 'normal').length})`,
+  },
+  {
+    key: 'chibi',
+    label: `Q版 (${EXTENDED_ARTWORKS.filter((i) => i.category === 'chibi').length})`,
+  },
+];
+---
+
+<BaseLayout
+  title={`稿件展示 · ${SITE.siteName}`}
+  description="Curated gallery of reference sheets, illustrations, chibi art, and stickers."
+>
+  <CursorHalo />
+  <Header solid={true} />
+
+  <main id="main" class="subpage-main">
+    <section class="page-hero" aria-labelledby="gallery-page-title">
+      <div class="container page-hero-inner">
+        <p class="page-hero-eyebrow" data-i18n="galleryPage.eyebrow">Commission Gallery</p>
+        <h1 class="page-hero-title" id="gallery-page-title" data-i18n="galleryPage.title">稿件展示</h1>
+        <p class="page-hero-desc" data-i18n="galleryPage.desc">
+          二十余位画师的作品。
+        </p>
+      </div>
+    </section>
+
+    <section class="container subpage-body" aria-label="稿件筛选与列表">
+      <div class="filter-bar" role="tablist" aria-label="按类别筛选稿件">
+        {
+          filters.map((filter, idx) => (
+            <button
+              type="button"
+              role="tab"
+              class={`filter-pill ${idx === 0 ? 'is-active' : ''}`}
+              data-art-filter={filter.key}
+              aria-selected={idx === 0 ? 'true' : 'false'}
+            >
+              {filter.label}
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="gallery-page-grid" id="gallery-page-grid">
+        {
+          EXTENDED_ARTWORKS.map((art, idx) => (
+            <figure
+              class="art-page-card reveal"
+              style={`--reveal-delay: ${(idx % 4) * 55}ms;`}
+              data-category={art.category}
+            >
+              <div class="dream-frame-wrap">
+                <div class={`art-page-frame ${art.contain ? 'is-contain' : ''}`}>
+                  <img
+                    src={art.src}
+                    alt={`${art.artist}（${art.categoryLabel}）`}
+                    width={art.width}
+                    height={art.height}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+              </div>
+              <figcaption class="art-page-meta">
+                <h2>{art.artist}</h2>
+                <span class="archive-tag">{art.categoryLabel}</span>
+              </figcaption>
+            </figure>
+          ))
+        }
+      </div>
+
+      <section class="sticker-panel reveal" aria-labelledby="stickers-title">
+        <div class="sticker-panel-head">
+          <div>
+            <h2 id="stickers-title">表情包 · 示例合集</h2>
+            <p>可在此展示表情包或贴纸素材。</p>
+          </div>
+          <span class="tabular">{MEDIA.stickers.length} 枚动图</span>
+        </div>
+
+        <div class="sticker-panel-grid">
+          {
+            MEDIA.stickers.map((sticker, idx) => (
+              <div class="sticker-cell reveal" style={`--reveal-delay: ${idx * 35}ms;`}>
+                <img
+                  src={sticker.src}
+                  alt={`Sticker: ${sticker.label}`}
+                  width="160"
+                  height="160"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span>{sticker.label}</span>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <ConnectFooter showConnect={false} />
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const initGalleryFilters = () => {
+      const buttons = Array.from(document.querySelectorAll('[data-art-filter]'));
+      const cards = Array.from(document.querySelectorAll('#gallery-page-grid [data-category]'));
+      if (!buttons.length || !cards.length) return;
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-art-filter') || 'all';
+          buttons.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-selected', String(active));
+          });
+
+          let visibleIdx = 0;
+          cards.forEach((card) => {
+            const category = card.getAttribute('data-category');
+            const visible = key === 'all' || category === key;
+            card.toggleAttribute('hidden', !visible);
+            if (visible) {
+              card.classList.add('is-visible');
+              card.classList.remove('is-filter-enter');
+              void card.offsetWidth;
+              card.style.animationDelay = `${Math.min(visibleIdx * 24, 180)}ms`;
+              card.classList.add('is-filter-enter');
+              visibleIdx += 1;
+            }
+          });
+        });
+      });
+    };
+
+    initGalleryFilters();
+    if (!window.__katsiyGalleryPageLoadBound) {
+      window.__katsiyGalleryPageLoadBound = true;
+      document.addEventListener('astro:page-load', initGalleryFilters);
+    }
+  })();
+</script>
+
+<style>
+  .subpage-body {
+    padding-bottom: clamp(64px, 8vw, 108px);
+  }
+
+  .gallery-page-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(18px, 2.4vw, 28px);
+    align-items: start;
+    margin-bottom: clamp(48px, 6vw, 76px);
+  }
+
+  .art-page-card {
+    margin: 0;
+  }
+
+  .art-page-card[hidden] {
+    display: none;
+  }
+
+  .art-page-frame {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 0;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface-solid);
+    overflow: hidden;
+    aspect-ratio: 4 / 3.4;
+    box-shadow: var(--shadow-soft), inset 0 1px 0 var(--rim-highlight);
+    transition: transform 240ms var(--ease-out), border-color 240ms var(--ease-out);
+  }
+
+  .art-page-frame.is-contain {
+    padding: 16px;
+    background:
+      radial-gradient(circle at 30% 25%, var(--accent-azure-soft), transparent 62%),
+      radial-gradient(circle at 75% 80%, var(--accent-gold-soft), transparent 62%),
+      var(--bg-surface-solid);
+  }
+
+  .art-page-frame:hover {
+    transform: translateY(-4px);
+    border-color: rgba(139, 210, 255, 0.72);
+  }
+
+  .art-page-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 360ms var(--ease-out);
+  }
+
+  .art-page-frame.is-contain img {
+    object-fit: contain;
+    filter: drop-shadow(0 10px 20px rgba(20, 42, 82, 0.14));
+  }
+
+  .art-page-frame:hover img {
+    transform: scale(1.035);
+  }
+
+  .art-page-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 12px;
+  }
+
+  .art-page-meta h2 {
+    margin: 0;
+    font-size: var(--text-body);
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .archive-tag {
+    flex-shrink: 0;
+    padding: 2px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: var(--accent-gold-soft);
+    color: var(--accent-gold);
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  .sticker-panel {
+    padding: clamp(24px, 3.5vw, 38px);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-soft), inset 0 1px 0 var(--rim-highlight);
+  }
+
+  .sticker-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 24px;
+    margin-bottom: 24px;
+  }
+
+  .sticker-panel-head h2 {
+    margin: 0 0 4px;
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+    color: var(--text-primary);
+  }
+
+  .sticker-panel-head p {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+  }
+
+  .sticker-panel-head span {
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+  }
+
+  .sticker-panel-grid {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .sticker-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 10px 12px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface-solid);
+    transition: transform 200ms var(--ease-out), border-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
+  }
+
+  .sticker-cell:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent-gold-bright);
+    box-shadow:
+      0 0 22px rgba(108, 192, 245, 0.24),
+      0 0 22px rgba(245, 196, 81, 0.2),
+      var(--shadow-soft);
+  }
+
+  .sticker-cell img {
+    width: 78px;
+    height: 78px;
+    object-fit: contain;
+  }
+
+  .sticker-cell span {
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+
+  @media (max-width: 1024px) {
+    .gallery-page-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sticker-panel-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 560px) {
+    .gallery-page-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 36px;
+    }
+
+    .art-page-frame {
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+    }
+
+    .art-page-frame.is-contain {
+      padding: 8px;
+    }
+
+    .art-page-meta {
+      padding-top: 8px;
+      gap: 6px;
+    }
+
+    .art-page-meta h2 {
+      font-size: 0.84rem;
+      line-height: 1.3;
+    }
+
+    .archive-tag {
+      padding: 1px 7px;
+      font-size: 0.68rem;
+    }
+
+    .sticker-panel {
+      padding: 18px 14px;
+    }
+
+    .sticker-panel-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .sticker-cell {
+      padding: 10px 6px 8px;
+      gap: 5px;
+    }
+
+    .sticker-cell img {
+      width: 52px;
+      height: 52px;
+    }
+
+    .sticker-cell span {
+      font-size: 0.72rem;
+    }
+  }
+</style>

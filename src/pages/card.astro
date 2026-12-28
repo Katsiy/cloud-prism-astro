@@ -1,0 +1,1403 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CursorHalo from '../components/CursorHalo.astro';
+import Header from '../components/Header.astro';
+import ConnectFooter from '../components/ConnectFooter.astro';
+import CopyFieldButton from '../components/CopyFieldButton';
+import { SITE } from '../data/site';
+import { PROFILE_CARD } from '../data/card';
+
+// Perfectly balanced 3-column gear catalog (5 / 6 / 6 entries — zero awkward vertical gaps)
+const gearColumns = [
+  PROFILE_CARD.devices.filter((d) => d.icon === 's5m2' || d.icon === 'lens2460'),
+  PROFILE_CARD.devices.filter((d) => d.icon === 'nx500' || d.icon === 'a7000' || d.icon === 'rs4'),
+  PROFILE_CARD.devices.filter((d) => d.icon === 'filmroll' || d.icon === 'laptop' || d.icon === 'iphone'),
+];
+---
+
+<BaseLayout
+  title={`名片 · ${SITE.siteName}`}
+  description="A customizable personal profile card with bio, quotes, social links, gear icons, skills, and interest bars."
+>
+  <CursorHalo />
+  <Header solid={true} />
+
+  <main id="main" class="subpage-main">
+    <section class="page-hero" aria-labelledby="card-page-title">
+      <div class="container page-hero-inner">
+        <p class="page-hero-eyebrow" data-i18n="card.eyebrow">Profile Card</p>
+        <h1 class="page-hero-title" id="card-page-title" data-i18n="card.title">名片</h1>
+      </div>
+    </section>
+
+    <div class="container subpage-body card-canvas">
+      <!-- 1. Hero Identity Card + Integrated Social Dock (No cramped 7-card orphan grid) -->
+      <section class="hero-card reveal" aria-label="个人名片主卡">
+        <div class="hero-card-grid">
+          <div class="hero-profile">
+            <div class="hero-avatar-wrap">
+              <img
+                class="hero-avatar"
+                src={PROFILE_CARD.avatar.src}
+                alt={PROFILE_CARD.name}
+                width={PROFILE_CARD.avatar.width}
+                height={PROFILE_CARD.avatar.height}
+                decoding="async"
+              />
+              <span class="avatar-blossom" aria-hidden="true">✦</span>
+            </div>
+
+            <div class="hero-copy">
+              <p class="hero-en">{PROFILE_CARD.englishName}</p>
+              <h2 class="hero-name">{PROFILE_CARD.name}</h2>
+              <p class="hero-motto motto-zh" aria-label={PROFILE_CARD.motto}>
+                <span class="motto-azure">云间偶闻</span><span class="motto-gold">铃</span><span class="motto-azure">声响，</span><span class="motto-gold">循声而来见片</span><span class="motto-azure">霞。</span>
+              </p>
+              <p class="hero-motto motto-alt" data-i18n="site.heroLine">{PROFILE_CARD.motto}</p>
+              <p class="hero-bio" data-i18n="card.bio">{PROFILE_CARD.bio}</p>
+
+              <div class="hero-actions">
+                <a class="hero-btn is-primary" href="/guestbook" data-i18n="card.toGuestbook">去留言板打招呼</a>
+                <a class="hero-btn" href="/#persona" data-i18n="card.toPersona">看角色设定与色卡</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2x2 Frosted Fact Pills -->
+          <dl class="hero-facts">
+            <div class="fact-tile">
+              <dt data-i18n="card.factMbti">MBTI</dt>
+              <dd>
+                <strong>INFP-T</strong>
+                <small data-i18n="card.factMbtiSub">时不时波动为 ENFP</small>
+              </dd>
+            </div>
+            <div class="fact-tile">
+              <dt data-i18n="card.factBirthday">生日</dt>
+              <dd><strong data-i18n="card.factBirthdayVal">8月31日</strong></dd>
+            </div>
+            <div class="fact-tile">
+              <dt data-i18n="card.factRegion">常驻地区</dt>
+              <dd><strong data-i18n="card.factRegionVal">Your City</strong></dd>
+            </div>
+            <div class="fact-tile">
+              <dt data-i18n="card.factEdu">毕业院校</dt>
+              <dd>
+                <strong data-i18n="card.factEduVal">湖南师范大学</strong>
+                <small data-i18n="card.factEduSub">会展经济与管理</small>
+              </dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Seamless Social & Contact Dock -->
+        <div class="social-dock" aria-label="社交与联络">
+          {
+            PROFILE_CARD.socials.map((item) => (
+              <div class="dock-pill">
+                {item.href ? (
+                  <a
+                    class="dock-link"
+                    href={item.href}
+                    target={item.href.startsWith('mailto:') ? undefined : '_blank'}
+                    rel={item.href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
+                  >
+                    <span class="dock-label">{item.label}</span>
+                    <span class="dock-val tabular">{item.value}</span>
+                  </a>
+                ) : (
+                  <div class="dock-link">
+                    <span class="dock-label">{item.label}</span>
+                    <span class="dock-val tabular">{item.value}</span>
+                  </div>
+                )}
+
+                {item.copyValue ? (
+                  <CopyFieldButton client:visible text={item.copyValue} label="复制" copiedLabel="已复制 ✓" />
+                ) : (
+                  item.href && (
+                    <a
+                      class="dock-arrow"
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`打开 ${item.label}`}
+                    >
+                      ↗
+                    </a>
+                  )
+                )}
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- 2. Twin Floating Quote Bookmarks (Azure & Gold Plum Blossoms) -->
+      <section class="quotes-duo reveal" aria-label="喜欢的话">
+        {
+          PROFILE_CARD.quotes.map((q) => (
+            <blockquote class={`quote-bookmark is-${q.accent}`}>
+              <svg class={`quote-blossom is-${q.accent}`} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <circle cx="12" cy="5.8" r="3.2" />
+                <circle cx="17.9" cy="10.1" r="3.2" />
+                <circle cx="15.6" cy="17" r="3.2" />
+                <circle cx="8.4" cy="17" r="3.2" />
+                <circle cx="6.1" cy="10.1" r="3.2" />
+                <circle cx="12" cy="12" r="2.1" fill="var(--bg-surface-solid)" />
+              </svg>
+              <div class="quote-content">
+                <p class="quote-main">“{q.text}”</p>
+                {q.subtext && <p class="quote-sub">{q.subtext}</p>}
+                <cite>— {q.author}</cite>
+              </div>
+            </blockquote>
+          ))
+        }
+      </section>
+
+      <!-- 3. Persona Story & Befriending Notes (Balanced Asymmetric Spread) -->
+      <section class="story-spread reveal" aria-label="设定趣闻与扩列须知">
+        <article class="surface-card story-card">
+          <div class="card-kicker">
+            <h2 data-i18n="card.ocTitle">设定与趣闻</h2>
+            <span data-i18n="card.ocSub">Persona & Trivia</span>
+          </div>
+
+          <div class="species-row">
+            <div class="species-main">
+              <span class="micro-label" data-i18n="card.speciesEyebrow">SPECIES · 原型</span>
+              <div class="species-word" data-i18n="card.speciesName">{PROFILE_CARD.persona.species}</div>
+              <p class="species-footnote" data-i18n="card.speciesFootnote">
+                {PROFILE_CARD.persona.speciesFootnote}
+              </p>
+            </div>
+
+            <div class="fursuit-card">
+              <span class="micro-label" data-i18n="card.fursuitEyebrow">FURSUIT · 兽装</span>
+              <strong data-i18n="card.fursuitTitle">{PROFILE_CARD.persona.fursuit.title}</strong>
+              <span class="fursuit-maker" data-i18n="card.fursuitMaker">{PROFILE_CARD.persona.fursuit.maker}</span>
+              <div class="fursuit-qq">
+                <span class="tabular">QQ {PROFILE_CARD.persona.fursuit.qq}</span>
+                <CopyFieldButton
+                  client:visible
+                  text={PROFILE_CARD.persona.fursuit.qq}
+                  label="复制"
+                  copiedLabel="已复制 ✓"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="trivia-body">
+            <h3 data-i18n="card.triviaTitle">{PROFILE_CARD.persona.triviaTitle}</h3>
+            {
+              PROFILE_CARD.persona.triviaParagraphs.map((p, idx) => (
+                <p data-i18n={`card.triviaP${idx + 1}`}>{p}</p>
+              ))
+            }
+          </div>
+        </article>
+
+        <aside class="surface-card notes-card" aria-labelledby="notes-title">
+          <div class="card-kicker">
+            <h2 id="notes-title" data-i18n="card.notesTitle">扩列须知</h2>
+            <span data-i18n="card.notesSub">Befriending</span>
+          </div>
+
+          <ul class="notes-list">
+            {
+              PROFILE_CARD.befriendingNotes.map((line, idx) => (
+                <li>
+                  <span class={`note-star ${idx % 2 === 0 ? 'is-azure' : 'is-gold'}`} aria-hidden="true">✦</span>
+                  <span data-i18n={`card.note${idx + 1}`}>{line}</span>
+                </li>
+              ))
+            }
+          </ul>
+
+          <p class="notes-sign" data-i18n="card.notesFooter">平等分享 · 轻松聊天</p>
+        </aside>
+      </section>
+
+      <!-- 4. Gear & Film Catalog (Balanced 3-Column Artbook Grid) -->
+      <section class="surface-card gear-showcase reveal" aria-labelledby="gear-title">
+        <div class="card-kicker kicker-between">
+          <div class="kicker-pair">
+            <h2 id="gear-title" data-i18n="card.devicesTitle">常用设备</h2>
+            <span data-i18n="card.devicesSub">Gear & Film</span>
+          </div>
+          <div class="device-legend" aria-hidden="true">
+            <span class="legend-item">
+              <svg class="device-mark-blossom" viewBox="0 0 20 20" fill="currentColor">
+                <circle cx="10" cy="5.2" r="2.6" />
+                <circle cx="14.5" cy="8.5" r="2.6" />
+                <circle cx="12.8" cy="13.8" r="2.6" />
+                <circle cx="7.2" cy="13.8" r="2.6" />
+                <circle cx="5.5" cy="8.5" r="2.6" />
+                <circle cx="10" cy="10" r="1.6" fill="var(--bg-surface-solid)" />
+              </svg>
+              <span data-i18n="card.legendMain">主力</span>
+            </span>
+            <span class="legend-item">
+              <span class="device-mark-star">✦</span>
+              <span data-i18n="card.legendSub">非主力</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="gear-3col">
+          {
+            gearColumns.map((col) => (
+              <div class="gear-col">
+                {col.map((dev) => (
+                  <div class="device-item">
+                    <div class="device-head">
+                      <span class="device-cat">{dev.category}</span>
+                      <div class="device-art" aria-hidden="true">
+                        {dev.icon === 's5m2' && (
+                          <svg viewBox="0 0 64 52" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 17h10l3.5-7h19l3.5 7h10a3 3 0 0 1 3 3v23a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V20a3 3 0 0 1 3-3Z" />
+                            <path d="M12 17v-3h6v3M46 17v-3h5v3" />
+                            <path d="M10 21h7a2 2 0 0 1 2 2v19a2 2 0 0 1-2 2h-7" opacity="0.65" />
+                            <circle cx="34" cy="31.5" r="10.5" />
+                            <circle cx="34" cy="31.5" r="7" opacity="0.7" />
+                            <circle cx="34" cy="31.5" r="3" opacity="0.45" />
+                            <circle cx="49" cy="22" r="1.4" fill="currentColor" stroke="none" />
+                          </svg>
+                        )}
+                        {dev.icon === 'lens2460' && (
+                          <svg viewBox="0 0 64 52" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="8" y="13" width="44" height="26" rx="2.5" />
+                            <path d="M52 16h4a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2h-4" />
+                            <path d="M6 16h2v20H6z" />
+                            <line x1="16" y1="13" x2="16" y2="39" />
+                            <line x1="25" y1="13" x2="25" y2="39" />
+                            <line x1="39" y1="13" x2="39" y2="39" />
+                            <line x1="45" y1="13" x2="45" y2="39" opacity="0.65" />
+                            <path d="M19 16v20M22 16v20M29 16v20M32 16v20M35 16v20" opacity="0.55" />
+                          </svg>
+                        )}
+                        {dev.icon === 'nx500' && (
+                          <svg viewBox="0 0 64 52" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="7" y="16" width="50" height="27" rx="4" />
+                            <path d="M13 16v-2.5h7V16M43 16v-3h7v3" />
+                            <path d="M7 22h11v18H7" opacity="0.55" />
+                            <circle cx="35" cy="29.5" r="10" />
+                            <circle cx="35" cy="29.5" r="6.2" opacity="0.7" />
+                            <path d="M29 29.5h12" opacity="0.3" />
+                            <circle cx="51" cy="22" r="1.5" />
+                          </svg>
+                        )}
+                        {dev.icon === 'a7000' && (
+                          <svg viewBox="0 0 64 52" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M7 18h13l4-9h16l4 9h13v25a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V18Z" />
+                            <path d="M24 9l3 9M40 9l-3 9" opacity="0.55" />
+                            <path d="M11 23h7v14h-7z" opacity="0.55" />
+                            <circle cx="33" cy="31.5" r="10" />
+                            <circle cx="33" cy="31.5" r="6.5" opacity="0.7" />
+                            <path d="M47 23h6M47 27h6" opacity="0.6" />
+                          </svg>
+                        )}
+                        {dev.icon === 'filmroll' && (
+                          <svg viewBox="0 0 64 52" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="11" y="12" width="22" height="30" rx="2.5" />
+                            <path d="M17 12V7h10v5" />
+                            <line x1="11" y1="17" x2="33" y2="17" opacity="0.6" />
+                            <line x1="11" y1="37" x2="33" y2="37" opacity="0.6" />
+                            <path d="M33 17h18l4 6v14H33" />
+                            <path d="M36 20h2M41 20h2M46 20h2M36 34h2M41 34h2M46 34h2M51 34h2" opacity="0.7" />
+                          </svg>
+                        )}
+                        {dev.icon === 'rs4' && (
+                          <svg viewBox="0 0 64 52" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M24 11h16v4H24z" />
+                            <path d="M20 13v11a4 4 0 0 0 4 4h14a4 4 0 0 0 4-4v-7" />
+                            <circle cx="20" cy="13" r="2.6" />
+                            <circle cx="42" cy="17" r="2.6" />
+                            <circle cx="32" cy="28" r="3" />
+                            <rect x="29.5" y="31" width="5" height="12" rx="1.8" />
+                            <path d="M30 43l-7 5M34 43l7 5M32 43v5" />
+                          </svg>
+                        )}
+                        {dev.icon === 'laptop' && (
+                          <svg viewBox="0 0 64 52" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="12" y="10" width="40" height="25" rx="2" />
+                            <path d="M16 14h32v17H16z" opacity="0.45" />
+                            <path d="M36 14l12 12" opacity="0.55" />
+                            <path d="M8 35h48l3 6a1.5 1.5 0 0 1-1.4 2H6.4A1.5 1.5 0 0 1 5 41l3-6Z" />
+                            <line x1="26" y1="39" x2="38" y2="39" opacity="0.65" />
+                          </svg>
+                        )}
+                        {dev.icon === 'iphone' && (
+                          <svg viewBox="0 0 64 52" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="20" y="6" width="24" height="40" rx="5" />
+                            <rect x="28" y="10" width="8" height="2.2" rx="1.1" fill="currentColor" stroke="none" opacity="0.7" />
+                            <line x1="28" y1="42" x2="36" y2="42" opacity="0.6" />
+                            <path d="M18.5 16v4M18.5 22v5M45.5 18v7" opacity="0.65" />
+                          </svg>
+                        )}
+                      </div>
+                    </div>
+
+                    <ul class="device-entries">
+                      {dev.entries.map((entry) => (
+                        <li class="device-entry">
+                          <div class="device-entry-head">
+                            {entry.main ? (
+                              <svg class="device-mark-blossom" viewBox="0 0 20 20" fill="currentColor" aria-label="主力设备">
+                                <circle cx="10" cy="5.2" r="2.6" />
+                                <circle cx="14.5" cy="8.5" r="2.6" />
+                                <circle cx="12.8" cy="13.8" r="2.6" />
+                                <circle cx="7.2" cy="13.8" r="2.6" />
+                                <circle cx="5.5" cy="8.5" r="2.6" />
+                                <circle cx="10" cy="10" r="1.6" fill="var(--bg-surface-solid)" />
+                              </svg>
+                            ) : (
+                              <span class="device-mark-star" aria-label="非主力设备">✦</span>
+                            )}
+                            <strong class="device-entry-name">{entry.name}</strong>
+                          </div>
+                          {entry.notes.map((n) => (
+                            <small class="device-note">{n}</small>
+                          ))}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- 5. Games · Capabilities · Interest Meter (Clean 3-Column Finale) -->
+      <section class="triad-finale reveal" aria-label="游戏、能力与兴趣">
+        <article class="surface-card">
+          <div class="card-kicker">
+            <h2 data-i18n="card.gamingTitle">常玩游戏</h2>
+            <span data-i18n="card.gamingSub">Gaming Library</span>
+          </div>
+          <div class="game-rows">
+            {
+              PROFILE_CARD.gameGroups.map((group) => (
+                <div class="game-row">
+                  <span class="game-genre" data-i18n={group.genreKey}>{group.genre}</span>
+                  <div class="game-pills">
+                    {group.games.map((g) => <span class="game-pill">{g}</span>)}
+                  </div>
+                </div>
+              ))
+            }
+          </div>
+        </article>
+
+        <article class="surface-card">
+          <div class="card-kicker">
+            <h2 data-i18n="card.skillsTitle">能力树</h2>
+            <span data-i18n="card.skillsSub">Capabilities</span>
+          </div>
+          <ul class="skill-table">
+            {
+              PROFILE_CARD.skills.map((s) => (
+                <li class={`skill-row is-${s.level}`}>
+                  <span>{s.name}</span>
+                  <span class="skill-badge">{s.levelLabel}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </article>
+
+        <article class="surface-card interest-panel reveal">
+          <div class="card-kicker">
+            <h2 data-i18n="card.hobbiesTitle">兴趣浓度</h2>
+            <span data-i18n="card.hobbiesSub">Interest Meter</span>
+          </div>
+
+          <div class="meter-list">
+            {
+              PROFILE_CARD.interests.bars.map((bar, idx) => (
+                <div class="meter-row" style={`--bar-delay: ${idx * 70}ms;`}>
+                  <div class="meter-head">
+                    <span class="meter-name">{bar.name}</span>
+                    {bar.label && <span class={`meter-val is-${bar.tone} tabular`}>{bar.label}</span>}
+                  </div>
+                  <div
+                    class="meter-track"
+                    role="progressbar"
+                    aria-label={bar.name}
+                    aria-valuenow={bar.pct}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                  >
+                    <div
+                      class={`meter-fill is-${bar.tone}`}
+                      style={`--bar-scale: ${(bar.pct / 100).toFixed(2)};`}
+                    ></div>
+                  </div>
+                </div>
+              ))
+            }
+          </div>
+
+          <p class="taste-note" data-i18n="card.tasteNote">{PROFILE_CARD.interests.tasteNote}</p>
+        </article>
+      </section>
+    </div>
+
+    <ConnectFooter showConnect={false} />
+  </main>
+</BaseLayout>
+
+<style>
+  .card-canvas {
+    display: grid;
+    gap: clamp(20px, 2.8vw, 28px);
+  }
+
+  /* Unified Copy Button */
+  .card-canvas :global(.copy-field-btn) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 7px;
+    border: 1px solid rgba(108, 192, 245, 0.32);
+    background: var(--accent-azure-soft);
+    color: var(--accent-azure-bright);
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    font-weight: 600;
+    flex-shrink: 0;
+    transition: transform 180ms var(--ease-out), background-color 180ms var(--ease-out), border-color 180ms var(--ease-out);
+  }
+
+  :global(html[data-theme='day']) .card-canvas :global(.copy-field-btn) {
+    color: var(--accent-azure);
+  }
+
+  .card-canvas :global(.copy-field-btn:hover) {
+    transform: translateY(-1px);
+    border-color: var(--accent-azure-bright);
+    background: rgba(108, 192, 245, 0.22);
+  }
+
+  .card-canvas :global(.copy-field-btn.is-copied) {
+    border-color: var(--accent-gold-bright);
+    background: var(--accent-gold-soft);
+    color: var(--accent-gold-bright);
+  }
+
+  :global(html[data-theme='day']) .card-canvas :global(.copy-field-btn.is-copied) {
+    color: var(--accent-gold);
+  }
+
+  /* Shared Frosted Card Surface */
+  .hero-card,
+  .surface-card {
+    position: relative;
+    padding: clamp(24px, 3vw, 34px);
+    border-radius: var(--radius-lg);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-soft), inset 0 1px 0 var(--rim-highlight);
+    overflow: hidden;
+    transition: transform 240ms var(--ease-out), border-color 240ms var(--ease-out), box-shadow 240ms var(--ease-out);
+  }
+
+  .hero-card::before,
+  .surface-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 14%;
+    right: 14%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(132, 197, 240, 0.45), transparent);
+  }
+
+  .surface-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(132, 197, 240, 0.42);
+    box-shadow: var(--shadow-lift), inset 0 1px 0 var(--rim-highlight);
+  }
+
+  .card-kicker {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .kicker-between {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .kicker-pair {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .card-kicker h2 {
+    margin: 0;
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .card-kicker > span,
+  .kicker-pair > span {
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+
+  /* 1. Hero Identity Card */
+  .hero-card {
+    background:
+      radial-gradient(520px 260px at 8% 12%, var(--accent-azure-soft), transparent 70%),
+      radial-gradient(460px 240px at 92% 16%, var(--accent-gold-soft), transparent 70%),
+      var(--bg-surface);
+  }
+
+  .hero-card-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+    gap: clamp(24px, 3.2vw, 44px);
+    align-items: center;
+  }
+
+  .hero-profile {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: clamp(20px, 2.8vw, 30px);
+    align-items: center;
+  }
+
+  .hero-avatar-wrap {
+    position: relative;
+    width: 124px;
+    height: 124px;
+    flex-shrink: 0;
+  }
+
+  .hero-avatar {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    padding: 2.5px;
+    background: linear-gradient(135deg, #84c5f0 0%, #edd59a 100%);
+    box-shadow: 0 14px 32px var(--accent-azure-glow);
+    transition: transform 320ms var(--ease-out);
+  }
+
+  .hero-card:hover .hero-avatar {
+    transform: scale(1.03);
+  }
+
+  .avatar-blossom {
+    position: absolute;
+    right: 2px;
+    bottom: 2px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--bg-surface-solid);
+    border: 1px solid var(--accent-gold-bright);
+    color: var(--accent-gold);
+    font-size: 0.85rem;
+    transition: transform 360ms var(--ease-out);
+  }
+
+  .hero-card:hover .avatar-blossom {
+    transform: rotate(90deg);
+  }
+
+  .hero-en {
+    margin: 0 0 4px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--accent-azure);
+  }
+
+  .hero-name {
+    margin: 0 0 6px;
+    font-size: clamp(1.7rem, 2.6vw, 2.2rem);
+    font-weight: 700;
+    line-height: 1.14;
+    color: var(--text-primary);
+  }
+
+  .hero-motto {
+    margin: 0 0 10px;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+
+  .motto-azure {
+    color: #84c5f0;
+  }
+
+  .motto-gold {
+    color: #edd59a;
+  }
+
+  :global(html[data-theme='day']) .motto-azure {
+    color: #3f7fbf;
+  }
+
+  :global(html[data-theme='day']) .motto-gold {
+    color: #b5822a;
+  }
+
+  .motto-alt {
+    display: none;
+    color: #84c5f0;
+  }
+
+  :global(html[data-lang='ja']) .motto-zh,
+  :global(html[data-lang='en']) .motto-zh {
+    display: none;
+  }
+
+  :global(html[data-lang='ja']) .motto-alt,
+  :global(html[data-lang='en']) .motto-alt {
+    display: block;
+  }
+
+  .hero-bio {
+    margin: 0 0 16px;
+    font-size: var(--text-sm);
+    line-height: 1.78;
+    color: var(--text-secondary);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .hero-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface-solid);
+    color: var(--text-primary);
+    font-size: 0.84rem;
+    font-weight: 600;
+    transition: transform 180ms var(--ease-out), border-color 180ms var(--ease-out);
+  }
+
+  .hero-btn.is-primary {
+    border-color: transparent;
+    background: linear-gradient(135deg, var(--accent-azure) 0%, #52b8ff 100%);
+    color: #ffffff;
+    box-shadow: 0 8px 20px var(--accent-azure-glow);
+  }
+
+  .hero-btn:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent-azure-bright);
+  }
+
+  /* 2x2 Facts */
+  .hero-facts {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .fact-tile {
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface-solid);
+    transition: transform 200ms var(--ease-out), border-color 200ms var(--ease-out);
+  }
+
+  .fact-tile:hover {
+    transform: translateY(-2px);
+    border-color: rgba(132, 197, 240, 0.45);
+  }
+
+  .fact-tile dt {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  .fact-tile dd {
+    margin: 0;
+    display: grid;
+    gap: 2px;
+  }
+
+  .fact-tile dd strong {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .fact-tile dd small {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  /* Integrated Social Dock (clean wrapping pills, zero orphan gap) */
+  .social-dock {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .dock-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface-solid);
+    transition: transform 180ms var(--ease-out), border-color 180ms var(--ease-out);
+  }
+
+  .dock-pill:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent-azure-bright);
+  }
+
+  .dock-link {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 0.82rem;
+  }
+
+  .dock-label {
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .dock-val {
+    color: var(--text-secondary);
+  }
+
+  .dock-arrow {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--accent-azure-soft);
+    color: var(--accent-azure-bright);
+    font-size: 0.76rem;
+    font-weight: 600;
+    transition: transform 180ms var(--ease-out);
+  }
+
+  :global(html[data-theme='day']) .dock-arrow {
+    color: var(--accent-azure);
+  }
+
+  .dock-pill:hover .dock-arrow {
+    transform: translate(1px, -1px);
+  }
+
+  /* 2. Twin Floating Quote Bookmarks */
+  .quotes-duo {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(16px, 2.2vw, 24px);
+  }
+
+  .quote-bookmark {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+    margin: 0;
+    padding: 20px 24px;
+    border-radius: var(--radius-lg);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-soft), inset 0 1px 0 var(--rim-highlight);
+    transition: transform 220ms var(--ease-out), border-color 220ms var(--ease-out);
+  }
+
+  .quote-bookmark.is-azure:hover {
+    transform: translateY(-3px);
+    border-color: rgba(108, 192, 245, 0.5);
+  }
+
+  .quote-bookmark.is-gold:hover {
+    transform: translateY(-3px);
+    border-color: rgba(248, 214, 141, 0.5);
+  }
+
+  .quote-blossom {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    transition: transform 320ms var(--ease-out);
+  }
+
+  .quote-blossom.is-azure {
+    color: #6cc0f5;
+  }
+
+  .quote-blossom.is-gold {
+    color: #f8d68d;
+  }
+
+  .quote-bookmark:hover .quote-blossom {
+    transform: rotate(36deg) scale(1.1);
+  }
+
+  .quote-main {
+    margin: 0 0 5px;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.58;
+    color: var(--text-primary);
+  }
+
+  .quote-sub {
+    margin: 0 0 6px;
+    font-size: 0.78rem;
+    font-style: italic;
+    color: var(--text-muted);
+  }
+
+  .quote-bookmark cite {
+    display: block;
+    font-style: normal;
+    font-size: 0.78rem;
+    color: var(--accent-azure);
+  }
+
+  /* 3. Story & Notes Spread */
+  .story-spread {
+    display: grid;
+    grid-template-columns: minmax(0, 1.58fr) minmax(0, 1fr);
+    gap: clamp(18px, 2.4vw, 26px);
+    align-items: stretch;
+  }
+
+  .species-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .species-main,
+  .fursuit-card {
+    padding: 16px 18px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface-solid);
+  }
+
+  .micro-label {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+  }
+
+  .species-word {
+    font-size: 1.7rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+  }
+
+  .species-footnote {
+    margin: 0;
+    font-size: 0.82rem;
+    font-style: italic;
+    line-height: 1.65;
+    color: var(--text-muted);
+  }
+
+  .fursuit-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .fursuit-card strong {
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .fursuit-maker {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+  }
+
+  .fursuit-qq {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border-subtle);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .trivia-body {
+    padding: 16px 18px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface-solid);
+  }
+
+  .trivia-body h3 {
+    margin: 0 0 8px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--accent-azure);
+  }
+
+  .trivia-body p {
+    margin: 0 0 8px;
+    font-size: 0.86rem;
+    line-height: 1.8;
+    color: var(--text-secondary);
+  }
+
+  .trivia-body p:last-child {
+    margin-bottom: 0;
+  }
+
+  .notes-card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .notes-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 12px;
+    flex: 1;
+  }
+
+  .notes-list li {
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr);
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface-solid);
+    font-size: 0.86rem;
+    line-height: 1.66;
+    color: var(--text-secondary);
+    transition: transform 180ms var(--ease-out), border-color 180ms var(--ease-out);
+  }
+
+  .notes-list li:hover {
+    transform: translateX(3px);
+    border-color: rgba(132, 197, 240, 0.38);
+  }
+
+  .note-star.is-azure {
+    color: #6cc0f5;
+  }
+
+  .note-star.is-gold {
+    color: #f8d68d;
+  }
+
+  .notes-sign {
+    margin: 16px 0 0;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border-subtle);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  /* 4. Gear & Film Balanced 3-Column Grid */
+  .device-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .gear-3col {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    align-items: start;
+  }
+
+  .gear-col {
+    display: grid;
+    gap: 14px;
+  }
+
+  .device-item {
+    padding: 16px 18px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface-solid);
+    display: grid;
+    gap: 12px;
+    transition: transform 200ms var(--ease-out), border-color 200ms var(--ease-out);
+  }
+
+  .device-item:hover {
+    transform: translateY(-2px);
+    border-color: rgba(132, 197, 240, 0.45);
+  }
+
+  .device-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed var(--border-subtle);
+  }
+
+  .device-cat {
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--accent-azure);
+  }
+
+  .device-art {
+    width: 48px;
+    height: 38px;
+    flex-shrink: 0;
+    color: var(--text-muted);
+    opacity: 0.65;
+    transition: color 220ms var(--ease-out), opacity 220ms var(--ease-out), transform 240ms var(--ease-out);
+  }
+
+  .device-art svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .device-item:hover .device-art {
+    color: var(--accent-azure-bright);
+    opacity: 1;
+    transform: scale(1.07);
+  }
+
+  :global(html[data-theme='day']) .device-item:hover .device-art {
+    color: var(--accent-azure);
+  }
+
+  .device-entries {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 10px;
+  }
+
+  .device-entry {
+    display: grid;
+    gap: 2px;
+  }
+
+  .device-entry-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .device-mark-blossom {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    color: #f8d68d;
+  }
+
+  :global(html[data-theme='day']) .device-mark-blossom {
+    color: var(--accent-gold);
+  }
+
+  .device-mark-star {
+    width: 14px;
+    text-align: center;
+    flex-shrink: 0;
+    font-size: 0.78rem;
+    line-height: 1;
+    color: #6cc0f5;
+  }
+
+  :global(html[data-theme='day']) .device-mark-star {
+    color: var(--accent-azure);
+  }
+
+  .device-entry-name {
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--text-primary);
+  }
+
+  .device-note {
+    padding-left: 20px;
+    font-size: 0.76rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+
+  /* 5. Triad Finale */
+  .triad-finale {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr) minmax(0, 1fr);
+    gap: clamp(18px, 2.4vw, 26px);
+    align-items: stretch;
+  }
+
+  .triad-finale > .surface-card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .game-rows {
+    display: grid;
+    gap: 14px;
+  }
+
+  .game-row {
+    display: grid;
+    gap: 7px;
+  }
+
+  .game-genre {
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--accent-azure);
+  }
+
+  .game-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .game-pill {
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface-solid);
+    font-size: 0.8rem;
+    color: var(--text-primary);
+    transition: transform 180ms var(--ease-out), border-color 180ms var(--ease-out);
+  }
+
+  .game-pill:hover {
+    transform: translateY(-1px);
+    border-color: var(--accent-azure-bright);
+  }
+
+  .skill-table {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+  }
+
+  .skill-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px dashed var(--border-subtle);
+    font-size: 0.86rem;
+    color: var(--text-primary);
+  }
+
+  .skill-row:last-child {
+    border-bottom: 0;
+  }
+
+  .skill-badge {
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+
+  .skill-row.is-proficient .skill-badge {
+    background: var(--accent-gold-soft);
+    color: var(--accent-gold-bright);
+  }
+
+  :global(html[data-theme='day']) .skill-row.is-proficient .skill-badge {
+    color: var(--accent-gold);
+  }
+
+  .skill-row.is-enthusiast .skill-badge {
+    background: var(--accent-azure-soft);
+    color: var(--accent-azure-bright);
+  }
+
+  :global(html[data-theme='day']) .skill-row.is-enthusiast .skill-badge {
+    color: var(--accent-azure);
+  }
+
+  .skill-row.is-amateur .skill-badge {
+    background: var(--border-subtle);
+    color: var(--text-muted);
+  }
+
+  .meter-list {
+    display: grid;
+    gap: 14px;
+    align-content: start;
+  }
+
+  .meter-row {
+    display: grid;
+    gap: 5px;
+  }
+
+  .meter-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.84rem;
+  }
+
+  .meter-name {
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  .meter-val.is-prism {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--accent-gold-bright);
+  }
+
+  :global(html[data-theme='day']) .meter-val.is-prism {
+    color: var(--accent-gold);
+  }
+
+  .meter-track {
+    height: 7px;
+    border-radius: 999px;
+    background: var(--bg-surface-solid);
+    border: 1px solid var(--border-subtle);
+    overflow: hidden;
+  }
+
+  .meter-fill {
+    height: 100%;
+    width: 100%;
+    border-radius: 999px;
+    transform-origin: left center;
+    transform: scaleX(0);
+    transition: transform 760ms cubic-bezier(0.22, 1, 0.36, 1) var(--bar-delay, 0ms);
+  }
+
+  .interest-panel.is-visible .meter-fill {
+    transform: scaleX(var(--bar-scale, 0.8));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .meter-fill {
+      transform: scaleX(var(--bar-scale, 0.8));
+      transition: none;
+    }
+  }
+
+  .meter-fill.is-prism {
+    background: var(--foil-gradient);
+  }
+
+  .meter-fill.is-azure {
+    background: linear-gradient(90deg, #4fa8eb 0%, #8cd9ff 100%);
+  }
+
+  .meter-fill.is-gold {
+    background: linear-gradient(90deg, #e5aa35 0%, #ffe299 100%);
+  }
+
+  .taste-note {
+    margin: auto 0 0;
+    padding-top: 14px;
+    border-top: 1px dashed var(--border-subtle);
+    font-size: 0.82rem;
+    font-style: italic;
+    color: var(--text-muted);
+  }
+
+  /* Responsive */
+  @media (max-width: 1080px) {
+    .hero-card-grid,
+    .story-spread,
+    .gear-3col,
+    .triad-finale {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 720px) {
+    .quotes-duo,
+    .species-row,
+    .hero-facts,
+    .hero-profile {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hero-avatar-wrap {
+      width: 94px;
+      height: 94px;
+    }
+  }
+</style>

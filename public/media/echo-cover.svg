@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1d3557"/>
+      <stop offset="55%" stop-color="#457b9d"/>
+      <stop offset="100%" stop-color="#a8dadc"/>
+    </linearGradient>
+    <linearGradient id="gem" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.08"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.38" r="0.48">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#bg)"/>
+  <rect width="100%" height="100%" fill="url(#glow)"/>
+  <path d="M0,780 C250,660 450,840 700,720 C850,650 940,740 1000,700 L1000,1000 L0,1000 Z" fill="#ffffff" fill-opacity="0.12"/>
+  <polygon points="500,280 656,480 500,680 344,480" fill="url(#gem)" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.5"/>
+<line x1="500" y1="280" x2="500" y2="680" stroke="#ffffff" stroke-opacity="0.38" stroke-width="1"/>
+<line x1="344" y1="480" x2="656" y2="480" stroke="#ffffff" stroke-opacity="0.38" stroke-width="1"/>
+  <text x="500" y="860" text-anchor="middle" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="48" font-weight="600" fill="#ffffff" fill-opacity="0.92">Project Cover</text><text x="500" y="903" text-anchor="middle" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="26" fill="#e8f1ff" fill-opacity="0.78" letter-spacing="0.08em">DEMO</text>
+</svg>

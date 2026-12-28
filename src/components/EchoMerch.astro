@@ -1,0 +1,139 @@
+---
+import TiltPassCard from './TiltPassCard';
+import { MERCH_CARDS } from '../data/site';
+---
+
+<section id="echo" class="section echo-section" aria-labelledby="echo-title">
+  <div class="container">
+    <header class="section-head reveal">
+      <div class="section-heading-group">
+        <h2 id="echo-title" data-i18n="echo.title">灵感造物</h2>
+        <span class="section-en" data-i18n="echo.sub" aria-hidden="true">Artifacts</span>
+      </div>
+      <p data-i18n="echo.desc">移动指针即可感受光效。</p>
+      <a class="section-more-link" href="/creations" data-i18n="echo.more">造物 →</a>
+    </header>
+
+    <div class="echo-merch-grid reveal">
+      {
+        MERCH_CARDS.map((card) => (
+          <TiltPassCard
+            client:visible
+            title={card.title}
+            subtitle={card.subtitle}
+            spec={card.spec}
+            src={card.src}
+            width={card.width}
+            height={card.height}
+            orientation={card.orientation}
+          />
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .echo-merch-grid {
+    display: grid;
+    grid-template-columns: 0.92fr 1.2fr 0.92fr;
+    gap: clamp(20px, 3vw, 36px);
+    align-items: stretch;
+  }
+
+  .echo-section :global(.echo-merch-item) {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .echo-section :global(.tilt-stage) {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(20px, 2.8vw, 30px);
+    border-radius: var(--radius-md);
+    background:
+      radial-gradient(circle at 50% 28%, var(--accent-azure-soft), transparent 64%),
+      radial-gradient(circle at 50% 82%, var(--accent-gold-soft), transparent 58%),
+      var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-soft), inset 0 1px 0 var(--rim-highlight);
+    height: 312px;
+    overflow: hidden;
+  }
+
+  .echo-section :global(.tilt-card) {
+    position: relative;
+    display: block;
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    overflow: hidden;
+    filter: drop-shadow(0 14px 26px rgba(14, 24, 46, 0.24));
+    transform-style: preserve-3d;
+    touch-action: pan-y;
+    cursor: default;
+    transition: transform 200ms var(--ease-out), filter 220ms var(--ease-out);
+    max-width: 100%;
+  }
+
+  .echo-section :global(.tilt-card.is-active) {
+    filter: drop-shadow(0 22px 38px rgba(14, 24, 46, 0.34));
+    transition: transform 80ms linear, filter 220ms var(--ease-out);
+  }
+
+  .echo-section :global(.echo-merch-portrait .tilt-card img) {
+    max-height: 256px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+  }
+
+  .echo-section :global(.echo-merch-landscape .tilt-card img) {
+    width: 100%;
+    max-width: 380px;
+    height: auto;
+    object-fit: contain;
+  }
+
+  .echo-section :global(.holo-sheen) {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    mix-blend-mode: hard-light;
+    transition: opacity 180ms var(--ease-out);
+  }
+
+  .echo-section :global(.echo-merch-copy h3) {
+    margin: 0;
+    font-size: var(--text-body);
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .echo-section :global(.echo-merch-copy p) {
+    margin: 4px 0 6px;
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+  }
+
+  .echo-section :global(.echo-merch-spec) {
+    font-size: var(--text-sm);
+    color: var(--accent-azure);
+    font-weight: 500;
+  }
+
+  @media (max-width: 960px) {
+    .echo-merch-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .echo-section :global(.tilt-stage) {
+      height: auto;
+      min-height: 260px;
+    }
+  }
+</style>

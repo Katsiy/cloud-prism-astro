@@ -1,0 +1,310 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CursorHalo from '../../components/CursorHalo.astro';
+import Header from '../../components/Header.astro';
+import ConnectFooter from '../../components/ConnectFooter.astro';
+import { SITE } from '../../data/site';
+import { ARTICLES, type Article } from '../../data/articles';
+
+export function getStaticPaths() {
+  return ARTICLES.map((article) => ({
+    params: { slug: article.slug },
+    props: { article },
+  }));
+}
+
+interface Props {
+  article: Article;
+}
+
+const { article } = Astro.props;
+const hasCover = Boolean(article.cover);
+const isPortraitCover = article.coverLayout === 'portrait';
+---
+
+<BaseLayout
+  title={`${article.title} · ${SITE.siteName}`}
+  description={article.summary}
+>
+  <CursorHalo />
+  <Header solid={true} />
+
+  <main id="main" class="subpage-main">
+    <article class={`container article-detail ${hasCover ? 'is-split' : ''} ${isPortraitCover ? 'is-portrait' : 'is-landscape'}`}>
+      <div class="article-top-bar">
+        <a class="article-back" href="/articles">← 返回文章列表</a>
+      </div>
+
+      {hasCover ? (
+        <div class="article-split-grid">
+          <aside class="article-split-aside">
+            {!isPortraitCover && (
+              <header class="article-detail-head">
+                <div class="article-detail-meta">
+                  <span class="article-cat">{article.categoryLabel}</span>
+                  <time class="tabular">{article.date}</time>
+                </div>
+                <h1>{article.title}</h1>
+                <p class="article-detail-summary">{article.summary}</p>
+                {article.tags && article.tags.length > 0 && (
+                  <div class="article-detail-tags">
+                    {article.tags.map((tag) => (
+                      <span>#{tag}</span>
+                    ))}
+                  </div>
+                )}
+              </header>
+            )}
+
+            <figure class="article-split-cover">
+              <img src={article.cover} alt={article.title} decoding="async" />
+            </figure>
+          </aside>
+
+          <div class="article-split-main">
+            {isPortraitCover && (
+              <header class="article-detail-head">
+                <div class="article-detail-meta">
+                  <span class="article-cat">{article.categoryLabel}</span>
+                  <time class="tabular">{article.date}</time>
+                  {article.tags && article.tags.length > 0 && (
+                    <div class="article-detail-tags">
+                      {article.tags.map((tag) => (
+                        <span>#{tag}</span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <h1>{article.title}</h1>
+                <p class="article-detail-summary">{article.summary}</p>
+              </header>
+            )}
+
+            <div class="article-prose">
+              {article.paragraphs.map((text) =>
+                text.startsWith('## ') ? (
+                  <h2>{text.slice(3)}</h2>
+                ) : (
+                  <p>{text}</p>
+                )
+              )}
+            </div>
+          </div>
+        </div>
+      ) : (
+        <>
+          <header class="article-detail-head">
+            <div class="article-detail-meta">
+              <span class="article-cat">{article.categoryLabel}</span>
+              <time class="tabular">{article.date}</time>
+              {article.tags && article.tags.length > 0 && (
+                <div class="article-detail-tags">
+                  {article.tags.map((tag) => (
+                    <span>#{tag}</span>
+                  ))}
+                </div>
+              )}
+            </div>
+            <h1>{article.title}</h1>
+            <p class="article-detail-summary">{article.summary}</p>
+          </header>
+
+          <div class="article-prose">
+            {article.paragraphs.map((text) =>
+              text.startsWith('## ') ? (
+                <h2>{text.slice(3)}</h2>
+              ) : (
+                <p>{text}</p>
+              )
+            )}
+          </div>
+        </>
+      )}
+    </article>
+  </main>
+
+  <ConnectFooter showConnect={false} />
+</BaseLayout>
+
+<style>
+  .article-detail {
+    max-width: 860px;
+    padding-top: calc(var(--header-h) + clamp(32px, 4.5vw, 58px));
+    padding-bottom: clamp(64px, 8vw, 108px);
+  }
+
+  .article-detail.is-split {
+    max-width: min(1200px, 100%);
+  }
+
+  .article-top-bar {
+    margin-bottom: clamp(18px, 2.6vw, 26px);
+  }
+
+  .article-back {
+    display: inline-flex;
+    align-items: center;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--accent-azure);
+    transition: transform 180ms var(--ease-out);
+  }
+
+  .article-back:hover {
+    transform: translateX(-3px);
+  }
+
+  /* Widescreen 2-column magazine split for both portrait & landscape covers */
+  .article-split-grid {
+    display: grid;
+    grid-template-columns: minmax(320px, 440px) minmax(0, 1fr);
+    gap: clamp(28px, 4vw, 52px);
+    align-items: start;
+  }
+
+  .article-detail.is-landscape .article-split-grid {
+    grid-template-columns: minmax(340px, 460px) minmax(0, 1fr);
+  }
+
+  .article-split-aside {
+    position: sticky;
+    top: calc(var(--header-h) + 28px);
+    display: grid;
+    gap: 20px;
+  }
+
+  .article-split-cover {
+    margin: 0;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-lift), inset 0 1px 0 var(--rim-highlight);
+  }
+
+  .article-split-cover img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .article-split-main {
+    min-width: 0;
+  }
+
+  .article-detail-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    margin-bottom: 14px;
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+  }
+
+  .article-cat {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--accent-azure-soft);
+    color: var(--accent-azure);
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  .article-detail-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .article-detail-head h1 {
+    margin: 0 0 12px;
+    font-family: var(--font-display);
+    font-size: clamp(1.7rem, 2.8vw, 2.45rem);
+    line-height: 1.24;
+    color: var(--text-primary);
+  }
+
+  .article-detail-summary {
+    margin: 0 0 16px;
+    font-size: var(--text-body);
+    color: var(--text-secondary);
+    line-height: 1.68;
+  }
+
+  .article-prose {
+    position: relative;
+    padding: clamp(22px, 3.6vw, 42px);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-soft), inset 0 1px 0 var(--rim-highlight);
+    font-size: 1.02rem;
+    line-height: 1.92;
+    color: var(--text-primary);
+    overflow: hidden;
+  }
+
+  .article-prose::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--foil-gradient);
+    opacity: 0.82;
+  }
+
+  .article-prose p {
+    margin: 0 0 1.25em;
+  }
+
+  .article-prose h2 {
+    margin: 1.85em 0 0.7em;
+    font-family: var(--font-display);
+    font-size: clamp(1.22rem, 2vw, 1.48rem);
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .article-prose h2::before {
+    content: '✦';
+    font-size: 0.78em;
+    background: var(--foil-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .article-prose h2:first-child {
+    margin-top: 0;
+  }
+
+  .article-prose p:last-child {
+    margin-bottom: 0;
+  }
+
+  @media (max-width: 960px) {
+    .article-split-grid,
+    .article-detail.is-landscape .article-split-grid {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    .article-split-aside {
+      position: static;
+    }
+
+    .article-detail.is-portrait .article-split-cover {
+      max-width: 460px;
+      margin-inline: auto;
+    }
+  }
+</style>

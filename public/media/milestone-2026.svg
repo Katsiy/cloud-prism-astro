@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#283c63"/>
+      <stop offset="55%" stop-color="#5f7fa8"/>
+      <stop offset="100%" stop-color="#f8d68d"/>
+    </linearGradient>
+    <linearGradient id="gem" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.08"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.38" r="0.48">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#bg)"/>
+  <rect width="100%" height="100%" fill="url(#glow)"/>
+  <path d="M0,562 C240,475 432,605 672,518 C816,468 902,533 960,504 L960,720 L0,720 Z" fill="#ffffff" fill-opacity="0.12"/>
+  <polygon points="480,202 592,346 480,490 368,346" fill="url(#gem)" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.5"/>
+<line x1="480" y1="202" x2="480" y2="490" stroke="#ffffff" stroke-opacity="0.38" stroke-width="1"/>
+<line x1="368" y1="346" x2="592" y2="346" stroke="#ffffff" stroke-opacity="0.38" stroke-width="1"/>
+  <text x="480" y="619" text-anchor="middle" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="35" font-weight="600" fill="#ffffff" fill-opacity="0.92">2026</text><text x="480" y="650" text-anchor="middle" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="19" fill="#e8f1ff" fill-opacity="0.78" letter-spacing="0.08em">NEW CHAPTER</text>
+</svg>

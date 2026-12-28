@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+.astro/
+
+# Cloudflare Wrangler & local secrets
+.wrangler/
+.dev.vars
+.env
+.env.*
+!.env.example
+!.dev.vars.example
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Optional local raw media sources for scripts/prepare-media.py
+raw-assets/

@@ -1,0 +1,175 @@
+---
+import { FURSUIT_GALLERY } from '../data/site';
+
+const lead = FURSUIT_GALLERY.find((i) => i.layout === 'lead')!;
+const companion = FURSUIT_GALLERY.find((i) => i.layout === 'companion')!;
+const featuredPortrait = FURSUIT_GALLERY.find((i) => i.layout === 'portrait')!;
+const sideItems = [companion, featuredPortrait].filter(Boolean);
+---
+
+<section id="fursuit" class="section fursuit-section" aria-labelledby="fursuit-title">
+  <div class="container">
+    <header class="section-head reveal">
+      <div class="section-heading-group">
+        <h2 id="fursuit-title" data-i18n="fursuit.title">兽装摄影</h2>
+        <span class="section-en" data-i18n="fursuit.sub" aria-hidden="true">Fursuit Photography</span>
+      </div>
+      <p data-i18n="fursuit.desc">Featured photography series.</p>
+      <a class="section-more-link" href="/photography" data-i18n="fursuit.more">查看全部摄影 →</a>
+    </header>
+
+    <div class="fursuit-compact-grid">
+      <figure class="photo-card reveal" style="--reveal-delay: 0ms;">
+        <div class="dream-frame-wrap">
+          <button
+            type="button"
+            class="photo-frame frame-lead"
+            data-lightbox-group="fursuit"
+            data-lightbox-src={lead.fullSrc}
+            data-lightbox-title={lead.title}
+            data-lightbox-caption={lead.date}
+            aria-label={`放大查看：${lead.title}`}
+          >
+            <img
+              src={lead.src}
+              alt={`${lead.title}，${lead.date}`}
+              width={lead.width}
+              height={lead.height}
+              style={`object-position: ${lead.objectPosition};`}
+              loading="lazy"
+              decoding="async"
+            />
+          </button>
+        </div>
+        <figcaption class="photo-caption">
+          <h3>{lead.title}</h3>
+          <time class="tabular">{lead.date}</time>
+        </figcaption>
+      </figure>
+
+      {
+        sideItems.map((item, idx) => (
+          <figure class="photo-card reveal" style={`--reveal-delay: ${(idx + 1) * 80}ms;`}>
+            <div class="dream-frame-wrap">
+              <button
+                type="button"
+                class="photo-frame frame-side"
+                data-lightbox-group="fursuit"
+                data-lightbox-src={item.fullSrc}
+                data-lightbox-title={item.title}
+                data-lightbox-caption={item.date}
+                aria-label={`放大查看：${item.title}`}
+              >
+                <img
+                  src={item.src}
+                  alt={`${item.title}，${item.date}`}
+                  width={item.width}
+                  height={item.height}
+                  style={`object-position: ${item.objectPosition};`}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </button>
+            </div>
+            <figcaption class="photo-caption">
+              <h3>{item.title}</h3>
+              <time class="tabular">{item.date}</time>
+            </figcaption>
+          </figure>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .fursuit-compact-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.85fr) minmax(0, 0.85fr);
+    gap: clamp(16px, 2.2vw, 26px);
+    align-items: start;
+  }
+
+  .photo-card {
+    margin: 0;
+  }
+
+  .photo-frame {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface-solid);
+    overflow: hidden;
+    cursor: zoom-in;
+    box-shadow: var(--shadow-soft), inset 0 1px 0 var(--rim-highlight);
+    transition: transform 260ms var(--ease-out), box-shadow 260ms var(--ease-out), border-color 260ms var(--ease-out);
+  }
+
+  .photo-frame:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent-azure-bright);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .photo-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 420ms var(--ease-out);
+  }
+
+  .photo-frame:hover img {
+    transform: scale(1.035);
+  }
+
+  .frame-lead {
+    aspect-ratio: 16 / 10;
+  }
+
+  .frame-side {
+    aspect-ratio: 4 / 4.7;
+  }
+
+  .photo-caption {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 10px;
+  }
+
+  .photo-caption h3 {
+    margin: 0;
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .photo-caption time {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 860px) {
+    .fursuit-compact-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .fursuit-compact-grid > :first-child {
+      grid-column: span 2;
+    }
+
+    .frame-lead {
+      aspect-ratio: 16 / 9.5;
+    }
+
+    .frame-side {
+      aspect-ratio: 4 / 5;
+    }
+  }
+</style>

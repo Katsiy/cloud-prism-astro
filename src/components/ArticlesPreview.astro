@@ -1,0 +1,174 @@
+---
+import { ARTICLES } from '../data/articles';
+
+const latestArticles = ARTICLES.slice(0, 2);
+---
+
+<section id="articles" class="section articles-preview-section" aria-labelledby="articles-preview-title">
+  <div class="container">
+    <header class="section-head reveal">
+      <div class="section-heading-group">
+        <h2 id="articles-preview-title" data-i18n="articles.title">云端随笔</h2>
+        <span class="section-en" data-i18n="articles.sub" aria-hidden="true">Cloud Journal</span>
+      </div>
+      <p data-i18n="articles.desc">长一点的碎碎念、兽聚游记与建站记录。</p>
+      <a class="section-more-link" href="/articles" data-i18n="articles.more">查看全部文章 →</a>
+    </header>
+
+    <div class="articles-preview-grid">
+      {
+        latestArticles.map((article, idx) => (
+          <a
+            class="article-preview-card reveal"
+            style={`--reveal-delay: ${idx * 80}ms;`}
+            href={`/articles/${article.slug}`}
+          >
+            {article.cover && (
+              <div class={`article-preview-thumb ${article.coverLayout === 'portrait' ? 'is-portrait' : ''}`}>
+                <img
+                  src={article.cover}
+                  alt={article.title}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+            )}
+            <div class="article-preview-body">
+              <div class="article-preview-meta">
+                <span class="article-cat">{article.categoryLabel}</span>
+                <time class="tabular">{article.date}</time>
+              </div>
+              <h3>{article.title}</h3>
+              <p>{article.summary}</p>
+              <span class="article-read-more" data-i18n="articles.readMore">阅读全文 →</span>
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .articles-preview-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(18px, 2.5vw, 28px);
+  }
+
+  .article-preview-card {
+    display: grid;
+    grid-template-columns: 168px minmax(0, 1fr);
+    gap: 18px;
+    padding: 16px;
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-soft), inset 0 1px 0 var(--rim-highlight);
+    align-items: stretch;
+    transition: transform 220ms var(--ease-out), border-color 220ms var(--ease-out), box-shadow 220ms var(--ease-out);
+  }
+
+  .article-preview-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent-azure-bright);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .article-preview-thumb {
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: var(--bg-surface-solid);
+    aspect-ratio: 4 / 3;
+    align-self: center;
+  }
+
+  .article-preview-thumb.is-portrait {
+    aspect-ratio: 3 / 4;
+    max-height: 188px;
+  }
+
+  .article-preview-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 360ms var(--ease-out);
+  }
+
+  .article-preview-card:hover .article-preview-thumb img {
+    transform: scale(1.04);
+  }
+
+  .article-preview-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .article-preview-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .article-cat {
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--accent-azure-soft);
+    color: var(--accent-azure);
+    font-weight: 600;
+  }
+
+  .article-preview-body h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.02rem, 1.4vw, 1.18rem);
+    font-weight: 700;
+    line-height: 1.38;
+    color: var(--text-primary);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .article-preview-body p {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: 1.65;
+    color: var(--text-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .article-read-more {
+    margin-top: auto;
+    padding-top: 4px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--accent-azure);
+  }
+
+  @media (max-width: 900px) {
+    .articles-preview-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 540px) {
+    .article-preview-card {
+      grid-template-columns: 112px minmax(0, 1fr);
+      gap: 12px;
+      padding: 12px;
+    }
+
+    .article-preview-body p {
+      display: none;
+    }
+  }
+</style>

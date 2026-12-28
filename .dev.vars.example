@@ -1,0 +1,8 @@
+# Copy this file to `.dev.vars` for local Wrangler testing.
+# Never commit `.dev.vars` to version control.
+
+# Admin passphrase for moderating guestbook entries in `/guestbook`
+GUESTBOOK_ADMIN_TOKEN=replace-with-a-strong-random-token
+
+# Optional salt for hashing visitor IPs used in guestbook rate limiting
+IP_HASH_SALT=replace-with-a-random-salt

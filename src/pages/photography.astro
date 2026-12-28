@@ -1,0 +1,385 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CursorHalo from '../components/CursorHalo.astro';
+import Header from '../components/Header.astro';
+import ConnectFooter from '../components/ConnectFooter.astro';
+import LightboxModal from '../components/LightboxModal';
+import { SITE, FURSUIT_GALLERY, COMMISSION_PHOTOS } from '../data/site';
+
+interface PhotoEntry {
+  id: string;
+  title: string;
+  meta: string;
+  group: 'fursuit' | 'commission';
+  subject?: string;
+  src: string;
+  fullSrc: string;
+  width: number;
+  height: number;
+  objectPosition: string;
+  portrait: boolean;
+}
+
+const allPhotos: PhotoEntry[] = [
+  ...FURSUIT_GALLERY.map((item) => ({
+    id: `f-${item.id}`,
+    title: item.title,
+    meta: item.date,
+    group: 'fursuit' as const,
+    src: item.src,
+    fullSrc: item.fullSrc,
+    width: item.width,
+    height: item.height,
+    objectPosition: item.objectPosition,
+    portrait: item.height > item.width,
+  })),
+  ...COMMISSION_PHOTOS.map((photo) => ({
+    id: `c-${photo.id}`,
+    title: `摄影客片 · ${photo.subject}`,
+    meta: `${photo.date} · Sample Photography`,
+    group: 'commission' as const,
+    subject: photo.subject,
+    src: photo.src,
+    fullSrc: photo.fullSrc,
+    width: photo.width,
+    height: photo.height,
+    objectPosition: photo.objectPosition,
+    portrait: photo.orientation === 'portrait',
+  })),
+];
+
+const subjects = Array.from(new Set(COMMISSION_PHOTOS.map((p) => p.subject)));
+const filters = [
+  { key: 'all', label: `全部 (${allPhotos.length})` },
+  { key: 'fursuit', label: `兽装摄影 (${FURSUIT_GALLERY.length})` },
+  { key: 'commission', label: `全部客片 (${COMMISSION_PHOTOS.length})` },
+  ...subjects.map((subject) => ({
+    key: `subject:${subject}`,
+    label: `${subject} (${COMMISSION_PHOTOS.filter((p) => p.subject === subject).length})`,
+  })),
+];
+---
+
+<BaseLayout
+  title={`摄影档案 · ${SITE.siteName}`}
+  description="别人镜头记录下的我，以及我镜头记录下的别人。"
+>
+  <CursorHalo />
+  <Header solid={true} />
+
+  <main id="main" class="subpage-main">
+    <section class="page-hero" aria-labelledby="photo-page-title">
+      <div class="container page-hero-inner">
+        <p class="page-hero-eyebrow" data-i18n="photoPage.eyebrow">Photography Archive</p>
+        <h1 class="page-hero-title" id="photo-page-title" data-i18n="photoPage.title">摄影档案</h1>
+        <p class="page-hero-desc" data-i18n="photoPage.desc">
+          别人镜头记录下的我，以及我镜头记录下的别人。
+        </p>
+      </div>
+    </section>
+
+    <section class="container subpage-body" aria-label="摄影作品筛选与列表">
+      <div class="filter-bar" role="tablist" aria-label="按分类筛选照片">
+        {
+          filters.map((filter, idx) => (
+            <button
+              type="button"
+              role="tab"
+              class={`filter-pill ${idx === 0 ? 'is-active' : ''}`}
+              data-photo-filter={filter.key}
+              aria-selected={idx === 0 ? 'true' : 'false'}
+            >
+              {filter.label}
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="photo-archive-grid" id="photo-archive-grid">
+        {
+          allPhotos.map((photo, idx) => (
+            <figure
+              class="photo-archive-card reveal"
+              style={`--reveal-delay: ${(idx % 6) * 40}ms;`}
+              data-group={photo.group}
+              data-subject={photo.subject || ''}
+              data-aspect={(photo.height / Math.max(photo.width, 1)).toFixed(3)}
+            >
+              <div class="dream-frame-wrap">
+                <button
+                  type="button"
+                  class={`archive-frame ${photo.portrait ? 'is-portrait' : 'is-landscape'}`}
+                  data-lightbox-group="archive-photo"
+                  data-lightbox-src={photo.fullSrc}
+                  data-lightbox-title={photo.title}
+                  data-lightbox-caption={photo.meta}
+                  aria-label={`放大查看：${photo.title}`}
+                >
+                  <img
+                    src={photo.src}
+                    alt={`${photo.title}，${photo.meta}`}
+                    width={photo.width}
+                    height={photo.height}
+                    style={`object-position: ${photo.objectPosition};`}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </button>
+              </div>
+              <figcaption class="archive-caption">
+                <div>
+                  <h2>{photo.title}</h2>
+                  <p class="tabular">{photo.meta}</p>
+                </div>
+                <span class="archive-tag">{photo.group === 'fursuit' ? '兽装' : '客片'}</span>
+              </figcaption>
+            </figure>
+          ))
+        }
+      </div>
+    </section>
+  </main>
+
+  <ConnectFooter showConnect={false} />
+  <LightboxModal client:idle />
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const initPhotoArchive = () => {
+      const grid = document.getElementById('photo-archive-grid');
+      if (!grid) return;
+      const buttons = Array.from(document.querySelectorAll('[data-photo-filter]'));
+      const allCards = Array.from(grid.querySelectorAll('.photo-archive-card'));
+      if (!allCards.length) return;
+
+      let activeKey = 'all';
+      let lastColCount = 0;
+
+      const getColCount = () => {
+        const w = window.innerWidth;
+        if (w <= 960) return 2;
+        return 3;
+      };
+
+      const layoutMasonry = (animate = false) => {
+        const colCount = getColCount();
+        lastColCount = colCount;
+
+        const visibleCards = allCards.filter((card) => {
+          const group = card.getAttribute('data-group');
+          const subject = card.getAttribute('data-subject');
+          return (
+            activeKey === 'all' ||
+            (activeKey === 'fursuit' && group === 'fursuit') ||
+            (activeKey === 'commission' && group === 'commission') ||
+            (activeKey.startsWith('subject:') && subject === activeKey.slice(8))
+          );
+        });
+
+        const cols = Array.from({ length: colCount }, () => {
+          const col = document.createElement('div');
+          col.className = 'photo-masonry-col';
+          return col;
+        });
+        const heights = new Array(colCount).fill(0);
+
+        visibleCards.forEach((card, i) => {
+          card.removeAttribute('hidden');
+          card.classList.add('is-visible');
+          if (animate) {
+            card.classList.remove('is-filter-enter');
+            void card.offsetWidth;
+            card.style.animationDelay = `${Math.min(i * 22, 180)}ms`;
+            card.classList.add('is-filter-enter');
+          } else {
+            card.classList.remove('is-filter-enter');
+            card.style.animationDelay = '';
+          }
+
+          let minIdx = 0;
+          for (let c = 1; c < colCount; c += 1) {
+            if (heights[c] < heights[minIdx]) minIdx = c;
+          }
+          cols[minIdx].appendChild(card);
+          const ratio = parseFloat(card.getAttribute('data-aspect') || '0.75') || 0.75;
+          // Estimated visual height = normalized aspect ratio + caption block
+          heights[minIdx] += ratio + 0.24;
+        });
+
+        const hiddenPool = document.createElement('div');
+        hiddenPool.hidden = true;
+        allCards.forEach((card) => {
+          if (!visibleCards.includes(card)) {
+            card.setAttribute('hidden', '');
+            hiddenPool.appendChild(card);
+          }
+        });
+
+        grid.replaceChildren(...cols, hiddenPool);
+      };
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nextKey = btn.getAttribute('data-photo-filter') || 'all';
+          if (nextKey === activeKey) return;
+          activeKey = nextKey;
+          buttons.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-selected', String(active));
+          });
+          layoutMasonry(true);
+        });
+      });
+
+      const onResize = () => {
+        if (getColCount() !== lastColCount) layoutMasonry(false);
+      };
+
+      if (typeof window.__katsiyPhotoResizeCleanup === 'function') {
+        window.__katsiyPhotoResizeCleanup();
+      }
+      window.addEventListener('resize', onResize, { passive: true });
+      window.__katsiyPhotoResizeCleanup = () => window.removeEventListener('resize', onResize);
+
+      layoutMasonry(false);
+    };
+
+    initPhotoArchive();
+    if (!window.__katsiyPhotoPageLoadBound) {
+      window.__katsiyPhotoPageLoadBound = true;
+      document.addEventListener('astro:page-load', initPhotoArchive);
+    }
+  })();
+</script>
+
+<style>
+  .subpage-body {
+    padding-bottom: clamp(64px, 8vw, 108px);
+  }
+
+  .photo-archive-grid {
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(18px, 2.2vw, 26px);
+  }
+
+  .photo-archive-grid :global(.photo-masonry-col) {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(20px, 2.5vw, 30px);
+  }
+
+  .photo-archive-card {
+    margin: 0;
+  }
+
+  .photo-archive-card[hidden] {
+    display: none;
+  }
+
+  .archive-frame {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface-solid);
+    overflow: hidden;
+    box-shadow: var(--shadow-soft), inset 0 1px 0 var(--rim-highlight);
+    transition: transform 240ms var(--ease-out), border-color 240ms var(--ease-out);
+  }
+
+  .archive-frame.is-landscape {
+    aspect-ratio: 3 / 2;
+  }
+
+  .archive-frame.is-portrait {
+    aspect-ratio: 3 / 4;
+  }
+
+  .archive-frame:hover {
+    transform: translateY(-4px);
+    border-color: rgba(139, 210, 255, 0.72);
+  }
+
+  .archive-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 380ms var(--ease-out);
+  }
+
+  .archive-frame:hover img {
+    transform: scale(1.035);
+  }
+
+  .archive-caption {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 12px;
+  }
+
+  .archive-caption h2 {
+    margin: 0 0 2px;
+    font-size: var(--text-body);
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .archive-caption p {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+  }
+
+  .archive-tag {
+    flex-shrink: 0;
+    padding: 2px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: var(--accent-azure-soft);
+    color: var(--accent-azure);
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  @media (max-width: 600px) {
+    .photo-archive-grid {
+      gap: 10px;
+    }
+
+    .photo-archive-grid :global(.photo-masonry-col) {
+      gap: 14px;
+    }
+
+    .archive-frame {
+      border-radius: 14px;
+    }
+
+    .archive-caption {
+      padding-top: 8px;
+      gap: 6px;
+    }
+
+    .archive-caption h2 {
+      font-size: 0.86rem;
+      line-height: 1.3;
+    }
+
+    .archive-caption p {
+      font-size: 0.72rem;
+    }
+
+    .archive-tag {
+      padding: 1px 7px;
+      font-size: 0.68rem;
+    }
+  }
+</style>

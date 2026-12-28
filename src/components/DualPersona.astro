@@ -1,0 +1,349 @@
+---
+import PaletteStrip from './PaletteStrip';
+import { OFFICIAL_PALETTE, MEDIA } from '../data/site';
+
+const refThumb = MEDIA.images['ref-sheet-thumb'];
+const personaPhoto = MEDIA.images['fursuit-flower'];
+---
+
+<section id="persona" class="section persona-section" aria-labelledby="persona-title">
+  <div class="container">
+    <header class="section-head reveal">
+      <div class="section-heading-group">
+        <h2 id="persona-title" data-i18n="persona.title">角色档案</h2>
+        <span class="section-en" data-i18n="persona.sub" aria-hidden="true">Archive</span>
+      </div>
+      <a class="section-more-link" href="/card" data-i18n="persona.cardCta">查看完整名片 →</a>
+    </header>
+
+    <div class="persona-grid">
+      <div class="persona-left reveal">
+        <figure class="persona-sheet">
+          <div class="dream-frame-wrap">
+            <div class="persona-frame">
+              <img
+                src={refThumb.src}
+                alt="Character reference sheet preview"
+                width={refThumb.width}
+                height={refThumb.height}
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+          </div>
+          <figcaption class="figure-note">
+            <strong data-i18n="persona.refTitle">设定三视图</strong>
+            <span data-i18n="persona.refNote">画师可私信索取原图。</span>
+          </figcaption>
+        </figure>
+
+        <div class="persona-copy">
+          <h3 data-i18n="persona.heading">徜徉云间，跨越次元。</h3>
+          <p data-i18n="persona.bio">
+            Welcome to Cloud Prism — a serene dual-theme personal site template built with Astro 5 and React 19. Swap in your own story, palette, photography, and artworks in minutes.
+          </p>
+        </div>
+      </div>
+
+      <div class="persona-story reveal" style="--reveal-delay: 80ms;">
+        <div class="dream-frame-wrap">
+          <div class="persona-frame persona-photo">
+            <img
+              src={personaPhoto.src}
+              alt="Featured portrait placeholder"
+              width={personaPhoto.width}
+              height={personaPhoto.height}
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+        </div>
+
+        <dl class="persona-facts">
+          <div>
+            <dt data-i18n="persona.speciesLabel">种族设定</dt>
+            <dd data-i18n="persona.speciesVal">猫 / “织云者” · The Cloud Weaver</dd>
+          </div>
+          <div>
+            <dt data-i18n="persona.featureLabel">标志特征</dt>
+            <dd data-i18n="persona.featureVal">冰蓝与琥珀金梅花瞳</dd>
+          </div>
+          <div>
+            <dt data-i18n="persona.regionLabel">常驻地区</dt>
+            <dd data-i18n="persona.regionVal">Your City · Remote</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="reveal">
+      <PaletteStrip client:visible swatches={OFFICIAL_PALETTE} />
+    </div>
+  </div>
+</section>
+
+<style>
+  .persona-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: clamp(24px, 3.6vw, 48px);
+    align-items: start;
+    margin-bottom: clamp(44px, 6vw, 68px);
+  }
+
+  .persona-left {
+    display: grid;
+    gap: 24px;
+    align-content: start;
+  }
+
+  .persona-sheet {
+    margin: 0;
+  }
+
+  .persona-frame {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface-solid);
+    overflow: hidden;
+    text-align: left;
+    box-shadow: var(--shadow-soft), inset 0 1px 0 var(--rim-highlight);
+    transition: transform 240ms var(--ease-out), box-shadow 240ms var(--ease-out), border-color 240ms var(--ease-out);
+  }
+
+  .persona-frame:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent-azure-bright);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .persona-frame img {
+    width: 100%;
+    height: auto;
+    transition: transform 320ms var(--ease-out);
+  }
+
+  .persona-frame:hover img {
+    transform: scale(1.018);
+  }
+
+  .figure-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 16px;
+    padding-top: 14px;
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+  }
+
+  .figure-note strong {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .persona-story {
+    display: grid;
+    gap: 24px;
+  }
+
+  .persona-photo {
+    aspect-ratio: 4 / 3;
+  }
+
+  .persona-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 45% 24%;
+  }
+
+  .persona-copy h3 {
+    margin: 0 0 10px;
+    font-size: var(--text-body);
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .persona-copy p {
+    margin: 0;
+    font-size: var(--text-body);
+    color: var(--text-secondary);
+    max-width: 58ch;
+  }
+
+  .persona-facts {
+    margin: 0;
+    display: grid;
+    gap: 12px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .persona-facts div {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 12px;
+    font-size: var(--text-sm);
+  }
+
+  .persona-facts dt {
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .persona-facts dd {
+    margin: 0;
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+
+  /* Official 10-color palette interactive strip */
+  .persona-section :global(.palette-workshop) {
+    padding-top: 28px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .persona-section :global(.palette-bar-head) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 28px;
+    margin-bottom: 20px;
+  }
+
+  .persona-section :global(.palette-bar-head h3) {
+    margin: 0 0 4px;
+    font-size: var(--text-body);
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .persona-section :global(.palette-bar-head p) {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+  }
+
+  .persona-section :global(.palette-readout) {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+  }
+
+  .persona-section :global(.palette-dot) {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 1px solid var(--border-strong);
+    flex-shrink: 0;
+  }
+
+  .persona-section :global(.palette-readout strong) {
+    color: var(--text-primary);
+  }
+
+  .persona-section :global(.palette-hex) {
+    color: var(--accent-azure);
+    font-weight: 600;
+  }
+
+  .persona-section :global(.palette-strip) {
+    display: flex;
+    width: 100%;
+    min-height: 92px;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .persona-section :global(.swatch-tile) {
+    flex: 1 1 0;
+    min-width: 0;
+    border: 0;
+    padding: 12px 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    gap: 2px;
+    color: #ffffff;
+    text-align: left;
+    transition: flex-grow 240ms var(--ease-out), filter 180ms var(--ease-out);
+  }
+
+  .persona-section :global(.swatch-tile.is-light) {
+    color: #152136;
+  }
+
+  .persona-section :global(.swatch-tile:hover),
+  .persona-section :global(.swatch-tile:focus-visible),
+  .persona-section :global(.swatch-tile.is-selected) {
+    flex-grow: 2.1;
+  }
+
+  .persona-section :global(.swatch-label) {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    opacity: 0;
+    transition: opacity 180ms var(--ease-out);
+  }
+
+  .persona-section :global(.swatch-code) {
+    font-size: var(--text-sm);
+    font-weight: 500;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 180ms var(--ease-out);
+  }
+
+  .persona-section :global(.swatch-tile:hover .swatch-label),
+  .persona-section :global(.swatch-tile:hover .swatch-code),
+  .persona-section :global(.swatch-tile:focus-visible .swatch-label),
+  .persona-section :global(.swatch-tile:focus-visible .swatch-code),
+  .persona-section :global(.swatch-tile.is-selected .swatch-label),
+  .persona-section :global(.swatch-tile.is-selected .swatch-code) {
+    opacity: 1;
+  }
+
+  @media (max-width: 960px) {
+    .persona-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .persona-section :global(.palette-strip) {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      min-height: 0;
+    }
+
+    .persona-section :global(.swatch-tile) {
+      min-height: 68px;
+    }
+
+    .persona-section :global(.swatch-label),
+    .persona-section :global(.swatch-code) {
+      opacity: 1;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .persona-section :global(.palette-strip) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

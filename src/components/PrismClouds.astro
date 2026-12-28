@@ -1,0 +1,927 @@
+<div class="prism-clouds" id="prism-clouds-root" transition:persist="prism-clouds" aria-hidden="true">
+  <!-- Layer 1 (z-index: 1): Full-screen flowing crystal-glass prism mesh + starlight -->
+  <canvas id="prism-flow-canvas" class="prism-flow-canvas"></canvas>
+
+  <!-- Layer 2 (z-index: 3): Sculpted upper & mid sky clouds (above prism mesh, behind page content) -->
+  <svg class="sky-cloud sky-cloud-tr" viewBox="0 0 460 180" fill="none">
+    <defs>
+      <linearGradient id="cloud-sculpt-a" x1="0.1" y1="0" x2="0.4" y2="1">
+        <stop offset="0%" stop-color="var(--cloud-fill-top)" />
+        <stop offset="62%" stop-color="var(--cloud-fill-mid)" />
+        <stop offset="100%" stop-color="var(--cloud-fill-bottom)" />
+      </linearGradient>
+      <linearGradient id="cloud-prism-rim-a" x1="0" y1="0" x2="1" y2="0.4">
+        <stop offset="0%" stop-color="#6cc0f5" stop-opacity="0.65" />
+        <stop offset="38%" stop-color="#ffffff" stop-opacity="0.95" />
+        <stop offset="72%" stop-color="#ffe18f" stop-opacity="0.65" />
+        <stop offset="100%" stop-color="#f7a8b8" stop-opacity="0.6" />
+      </linearGradient>
+    </defs>
+    <path
+      d="M174 138C156 138 144 126 146 111C148 98 160 89 175 90C184 66 208 50 236 52C258 53 277 65 287 82C298 71 314 66 332 68C357 71 377 89 382 112C397 111 411 122 410 138H174Z"
+      fill="var(--cloud-fill-bottom)"
+      fill-opacity="0.88"
+    />
+    <path
+      d="M42 146C22 146 8 131 10 112C12 96 27 84 44 85C54 57 82 38 114 40C139 42 160 55 172 74C185 60 206 52 228 54C259 57 284 79 290 107C300 102 311 100 323 102C345 105 361 122 360 140C359 144 356 146 350 146H42Z"
+      fill="url(#cloud-sculpt-a)"
+      stroke="url(#cloud-prism-rim-a)"
+      stroke-width="1.5"
+    />
+    <path
+      d="M64 82C73 60 95 48 118 50C135 51 150 59 160 72"
+      stroke="rgba(255,255,255,0.9)"
+      stroke-width="2.2"
+      stroke-linecap="round"
+    />
+    <path
+      d="M188 70C200 61 215 58 231 60C250 62 267 74 275 91"
+      stroke="rgba(255,255,255,0.82)"
+      stroke-width="1.8"
+      stroke-linecap="round"
+    />
+  </svg>
+
+  <svg class="sky-cloud sky-cloud-mid" viewBox="0 0 340 128" fill="none">
+    <path
+      d="M28 104C13 104 4 93 6 79C8 67 19 59 32 60C41 37 64 22 92 24C114 25 133 38 142 55C154 44 171 38 190 40C217 42 239 62 244 86C256 85 268 94 267 104H28Z"
+      fill="url(#cloud-sculpt-a)"
+      fill-opacity="0.96"
+      stroke="url(#cloud-prism-rim-a)"
+      stroke-width="1.2"
+    />
+    <path
+      d="M52 56C60 39 78 30 97 32C112 33 124 40 132 52"
+      stroke="rgba(255,255,255,0.86)"
+      stroke-width="1.8"
+      stroke-linecap="round"
+    />
+  </svg>
+</div>
+
+<!-- Foreground Bottom Fluid Cloud Horizon (z-index: 20, pointer-events: none): cards & text emerge from underneath -->
+<div
+  class="prism-clouds-foreground"
+  id="prism-clouds-foreground"
+  transition:persist="prism-clouds-foreground"
+  aria-hidden="true"
+>
+  <div class="cloud-marquee cloud-marquee-far">
+    <svg class="cloud-strip" viewBox="0 0 1440 210" preserveAspectRatio="none" fill="none">
+      <defs>
+        <linearGradient id="cloud-fg-far-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--cloud-fill-top)" />
+          <stop offset="68%" stop-color="var(--cloud-fill-mid)" />
+          <stop offset="100%" stop-color="var(--cloud-fill-bottom)" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M0,210 L0,148 C48,118 96,116 146,138 C178,94 238,76 296,94 C332,68 394,64 440,92 C482,78 532,88 564,116 C612,84 684,74 742,104 C784,66 856,58 914,88 C966,74 1024,90 1058,122 C1106,88 1178,80 1236,108 C1284,82 1354,84 1398,118 C1416,126 1430,136 1440,148 L1440,210 Z"
+        fill="url(#cloud-fg-far-fill)"
+        stroke="var(--cloud-rim)"
+        stroke-width="1.2"
+      />
+    </svg>
+    <svg class="cloud-strip" viewBox="0 0 1440 210" preserveAspectRatio="none" fill="none">
+      <path
+        d="M0,210 L0,148 C48,118 96,116 146,138 C178,94 238,76 296,94 C332,68 394,64 440,92 C482,78 532,88 564,116 C612,84 684,74 742,104 C784,66 856,58 914,88 C966,74 1024,90 1058,122 C1106,88 1178,80 1236,108 C1284,82 1354,84 1398,118 C1416,126 1430,136 1440,148 L1440,210 Z"
+        fill="url(#cloud-fg-far-fill)"
+        stroke="var(--cloud-rim)"
+        stroke-width="1.2"
+      />
+    </svg>
+  </div>
+
+  <svg class="sky-cloud sky-cloud-bl" viewBox="0 0 500 190" fill="none">
+    <defs>
+      <linearGradient id="cloud-fg-sculpt" x1="0.1" y1="0" x2="0.4" y2="1">
+        <stop offset="0%" stop-color="var(--cloud-fill-top)" />
+        <stop offset="62%" stop-color="var(--cloud-fill-mid)" />
+        <stop offset="100%" stop-color="var(--cloud-fill-bottom)" />
+      </linearGradient>
+      <linearGradient id="cloud-fg-prism-rim" x1="0" y1="0" x2="1" y2="0.4">
+        <stop offset="0%" stop-color="#6cc0f5" stop-opacity="0.65" />
+        <stop offset="38%" stop-color="#ffffff" stop-opacity="0.95" />
+        <stop offset="72%" stop-color="#ffe18f" stop-opacity="0.65" />
+        <stop offset="100%" stop-color="#f7a8b8" stop-opacity="0.6" />
+      </linearGradient>
+    </defs>
+    <path
+      d="M214 156C198 156 187 145 189 131C191 119 202 111 216 112C225 90 247 76 273 78C294 79 312 91 321 107C333 96 349 91 367 93C393 96 413 114 418 136C433 135 446 145 445 156H214Z"
+      fill="var(--cloud-fill-bottom)"
+      fill-opacity="0.92"
+    />
+    <path
+      d="M32 162C13 162 1 148 3 129C5 112 20 100 38 101C49 71 79 50 114 52C142 54 166 69 178 90C193 74 216 65 241 68C276 71 304 95 310 126C322 121 335 119 349 121C373 124 390 142 389 158C388 161 384 162 378 162H32Z"
+      fill="url(#cloud-fg-sculpt)"
+      stroke="url(#cloud-fg-prism-rim)"
+      stroke-width="1.5"
+    />
+    <path
+      d="M58 96C68 72 93 58 119 60C138 61 155 71 166 86"
+      stroke="rgba(255,255,255,0.88)"
+      stroke-width="2.2"
+      stroke-linecap="round"
+    />
+  </svg>
+</div>
+
+<script is:inline>
+  (() => {
+    if (window.__katsiyPrismFlowStarted) return;
+    window.__katsiyPrismFlowStarted = true;
+
+    const rootEl = document.getElementById('prism-clouds-root');
+    const fgEl = document.getElementById('prism-clouds-foreground');
+    const canvas = document.getElementById('prism-flow-canvas');
+    if (!(canvas instanceof HTMLCanvasElement)) return;
+    const ctx = canvas.getContext('2d', { alpha: true });
+    if (!ctx) return;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const finePointer = window.matchMedia('(pointer: fine)').matches;
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let rafId = 0;
+
+    // Deterministic 2D integer hash for seamless infinite scroll prism lattice
+    const hash2 = (ix, iy, salt) => {
+      let n = Math.imul(ix, 374761393) + Math.imul(iy, 668265263) + Math.imul(salt, 1442695041);
+      n = (n ^ (n >>> 13)) >>> 0;
+      n = Math.imul(n, 1274126177) >>> 0;
+      return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+    };
+
+    const makeRand = (initialSeed) => {
+      let s = initialSeed;
+      return () => {
+        s = (s * 16807) % 2147483647;
+        return (s - 1) / 2147483646;
+      };
+    };
+
+    // Grid dimensions (recalculated on resize)
+    let cell = 148;
+    let cols = 10;
+    let rows = 8;
+    let stepX = 148;
+    let stepY = 148;
+    let offsetX = -148;
+
+    const updateGridMetrics = () => {
+      cell = width < 640 ? 116 : width < 1100 ? 158 : 186;
+      cols = Math.ceil(width / cell) + 2;
+      rows = Math.ceil(height / cell) + 3;
+      stepX = (width + cell * 2) / cols;
+      stepY = cell * 0.92;
+      offsetX = -cell;
+    };
+
+    let cachedMaxScroll = 1;
+    const refreshMaxScroll = () => {
+      cachedMaxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+    };
+
+    const resize = () => {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      updateGridMetrics();
+      refreshMaxScroll();
+    };
+
+    resize();
+
+    // Smooth mouse-tracking optical light source & refraction state
+    const pointer = {
+      tx: width * 0.5,
+      ty: height * 0.4,
+      x: width * 0.5,
+      y: height * 0.4,
+      active: false,
+      energy: 0.55,
+      speed: 0,
+    };
+
+    // Smooth inertial scroll parallax & momentum state
+    const scrollState = {
+      targetY: window.scrollY || 0,
+      smoothY: window.scrollY || 0,
+      velocity: 0,
+    };
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        scrollState.targetY = window.scrollY || 0;
+      },
+      { passive: true }
+    );
+
+    document.addEventListener('astro:after-swap', () => {
+      const y = window.scrollY || 0;
+      scrollState.targetY = y;
+      scrollState.smoothY = y;
+      scrollState.velocity = 0;
+      refreshMaxScroll();
+    });
+
+    document.addEventListener('astro:page-load', () => {
+      refreshMaxScroll();
+      window.setTimeout(refreshMaxScroll, 450);
+    });
+
+    let touchReleaseTimer = 0;
+    const updateOpticalPointer = (clientX, clientY, isTouch = false) => {
+      const dx = clientX - pointer.tx;
+      const dy = clientY - pointer.ty;
+      pointer.tx = clientX;
+      pointer.ty = clientY;
+      pointer.speed = Math.min(Math.hypot(dx, dy) / 22, 1.6);
+      pointer.active = true;
+      if (isTouch) {
+        window.clearTimeout(touchReleaseTimer);
+      }
+    };
+
+    const scheduleTouchFade = () => {
+      window.clearTimeout(touchReleaseTimer);
+      touchReleaseTimer = window.setTimeout(() => {
+        pointer.active = false;
+      }, 950);
+    };
+
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        updateOpticalPointer(e.clientX, e.clientY, e.pointerType === 'touch');
+      },
+      { passive: true }
+    );
+    window.addEventListener(
+      'pointerdown',
+      (e) => {
+        updateOpticalPointer(e.clientX, e.clientY, e.pointerType === 'touch');
+      },
+      { passive: true }
+    );
+    window.addEventListener(
+      'touchstart',
+      (e) => {
+        const touch = e.touches[0];
+        if (touch) updateOpticalPointer(touch.clientX, touch.clientY, true);
+      },
+      { passive: true }
+    );
+    window.addEventListener(
+      'touchmove',
+      (e) => {
+        const touch = e.touches[0];
+        if (touch) updateOpticalPointer(touch.clientX, touch.clientY, true);
+      },
+      { passive: true }
+    );
+    window.addEventListener('touchend', scheduleTouchFade, { passive: true });
+    window.addEventListener('touchcancel', scheduleTouchFade, { passive: true });
+    window.addEventListener('pointerleave', () => {
+      if (finePointer) pointer.active = false;
+    });
+
+    // Subtle rising 4-point starlight & micro-motes
+    const starRand = makeRand(202604);
+    const sparkles = Array.from({ length: 16 }, (_, i) => ({
+      x: starRand(),
+      y: starRand(),
+      size: 2.0 + starRand() * 4.0,
+      vy: -(0.004 + starRand() * 0.008),
+      vx: (starRand() - 0.5) * 0.002,
+      phase: starRand() * Math.PI * 2,
+      twinkleSpeed: 1.5 + starRand() * 2.2,
+      isStar: i % 3 !== 0,
+      tint: i % 4,
+    }));
+
+    // Rich iridescent crystal prism spectrum stops (higher chromatic clarity for glass dispersion)
+    const DAY_STOPS = [
+      [56, 178, 255],   // Brilliant Sky Azure
+      [96, 240, 232],   // Crystal Aqua Mint
+      [255, 206, 82],   // Luminous Bell Gold
+      [252, 138, 182],  // Prism Sakura Rose
+      [168, 146, 255],  // Iridescent Iris
+    ];
+
+    const NIGHT_STOPS = [
+      [78, 198, 255],   // Electric Starlight Cyan
+      [122, 248, 238],  // Aurora Aqua
+      [255, 218, 112],  // Radiant Bell Gold
+      [255, 142, 194],  // Prism Aurora Rose
+      [178, 148, 255],  // Crystal Violet
+    ];
+
+    const sampleSpectrum = (stops, u) => {
+      const wrapped = ((u % 1) + 1) % 1;
+      const scaled = wrapped * stops.length;
+      const idx = Math.floor(scaled);
+      const frac = scaled - idx;
+      const c0 = stops[idx % stops.length];
+      const c1 = stops[(idx + 1) % stops.length];
+      const r = Math.round(c0[0] + (c1[0] - c0[0]) * frac);
+      const g = Math.round(c0[1] + (c1[1] - c0[1]) * frac);
+      const b = Math.round(c0[2] + (c1[2] - c0[2]) * frac);
+      return `${r}, ${g}, ${b}`;
+    };
+
+    // Draw a crisp 4-point diamond crystal glint at illuminated mesh intersections
+    const drawDiamondGlint = (x, y, size, alpha, tintRgb) => {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = `rgba(${tintRgb}, ${(alpha * 0.55).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.moveTo(0, -size * 1.35);
+      ctx.quadraticCurveTo(size * 0.16, -size * 0.16, size * 1.35, 0);
+      ctx.quadraticCurveTo(size * 0.16, size * 0.16, 0, size * 1.35);
+      ctx.quadraticCurveTo(-size * 0.16, size * 0.16, -size * 1.35, 0);
+      ctx.quadraticCurveTo(-size * 0.16, -size * 0.16, 0, -size * 1.35);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.moveTo(0, -size * 0.85);
+      ctx.quadraticCurveTo(size * 0.12, -size * 0.12, size * 0.85, 0);
+      ctx.quadraticCurveTo(size * 0.12, size * 0.12, 0, size * 0.85);
+      ctx.quadraticCurveTo(-size * 0.12, size * 0.12, -size * 0.85, 0);
+      ctx.quadraticCurveTo(-size * 0.12, -size * 0.12, 0, -size * 0.85);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    };
+
+    // Reusable vertex grid buffer for current visible scroll window
+    let gridVerts = [];
+
+    const drawCrystalPrismMesh = (t, isNight) => {
+      const stops = isNight ? NIGHT_STOPS : DAY_STOPS;
+      const px = pointer.x;
+      const py = pointer.y;
+      const mouseRadius = Math.max(Math.min(width, height) * 0.42, 250) * (1 + pointer.speed * 0.1);
+      const mouseRadiusSq = mouseRadius * mouseRadius;
+      const diag = Math.hypot(width, height) || 1;
+
+      // Scroll-driven vertical parallax & optical refraction shift
+      const scrollParallax = scrollState.smoothY * 0.24;
+      const baseWorldRow = Math.floor(scrollParallax / stepY) - 1;
+      const subRowOffset = scrollParallax - (baseWorldRow + 1) * stepY;
+      const scrollPhase = scrollState.smoothY * 0.00045;
+      const scrollBoost = Math.min(Math.abs(scrollState.velocity) * 0.00035, 0.34);
+
+      const stride = cols + 1;
+      const totalVerts = (rows + 1) * stride;
+      if (gridVerts.length !== totalVerts) {
+        gridVerts = Array.from({ length: totalVerts }, () => ({ x: 0, y: 0, glow: 0, tint: '255,255,255' }));
+      }
+
+      // 1. Compute world-anchored vertex positions for seamless infinite scrolling
+      for (let r = 0; r <= rows; r++) {
+        const worldRow = baseWorldRow + r;
+        const stagger = ((worldRow & 1) === 1 ? stepX * 0.28 : 0);
+        for (let c = 0; c <= cols; c++) {
+          const idx = r * stride + c;
+          const v = gridVerts[idx];
+
+          const isEdgeX = c === 0 || c === cols;
+          const jx = isEdgeX ? 0 : (hash2(c, worldRow, 1) - 0.5) * stepX * 0.44;
+          const jy = (hash2(c, worldRow, 2) - 0.5) * stepY * 0.42;
+
+          let x = offsetX + c * stepX + stagger + jx;
+          let y = (r - 1) * stepY - subRowOffset + jy;
+
+          if (!reducedMotion && !isEdgeX) {
+            const ampX = 4 + hash2(c, worldRow, 3) * 8;
+            const ampY = 4 + hash2(c, worldRow, 4) * 8;
+            const spX = 0.34 + hash2(c, worldRow, 5) * 0.44;
+            const spY = 0.3 + hash2(c, worldRow, 6) * 0.4;
+            const phX = hash2(c, worldRow, 7) * Math.PI * 2;
+            const phY = hash2(c, worldRow, 8) * Math.PI * 2;
+            x += Math.sin(t * spX + phX) * ampX;
+            y += Math.cos(t * spY + phY) * ampY;
+          }
+
+          // Subtle optical lens refraction displacement around cursor
+          const mdx = x - px;
+          const mdy = y - py;
+          const dSq = mdx * mdx + mdy * mdy;
+          if (dSq < mouseRadiusSq && dSq > 1 && !isEdgeX) {
+            const d = Math.sqrt(dSq);
+            const falloff = 1 - d / mouseRadius;
+            const push = falloff * falloff * 7 * pointer.energy;
+            x += (mdx / d) * push;
+            y += (mdy / d) * push;
+          }
+
+          v.x = x;
+          v.y = y;
+          v.glow = 0;
+        }
+      }
+
+      ctx.save();
+      if (isNight) ctx.globalCompositeOperation = 'screen';
+
+      // 2. Restrained ambient glow behind cursor (subtle so it never steals attention from cards)
+      const glowGrad = ctx.createRadialGradient(px, py, 0, px, py, mouseRadius * 1.02);
+      if (isNight) {
+        glowGrad.addColorStop(0, `rgba(124, 206, 255, ${(0.065 * pointer.energy).toFixed(3)})`);
+        glowGrad.addColorStop(0.42, `rgba(168, 146, 255, ${(0.024 * pointer.energy).toFixed(3)})`);
+        glowGrad.addColorStop(1, 'rgba(8, 14, 27, 0)');
+      } else {
+        glowGrad.addColorStop(0, `rgba(255, 255, 255, ${(0.20 * pointer.energy).toFixed(3)})`);
+        glowGrad.addColorStop(0.38, `rgba(92, 194, 255, ${(0.065 * pointer.energy).toFixed(3)})`);
+        glowGrad.addColorStop(0.72, `rgba(255, 218, 118, ${(0.032 * pointer.energy).toFixed(3)})`);
+        glowGrad.addColorStop(1, 'rgba(245, 249, 255, 0)');
+      }
+      ctx.fillStyle = glowGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      // Flowing iridescent light waves (gliding continuously + responding smoothly to scroll)
+      const wave1Pos = (((t * 0.16 + scrollPhase * 0.85) % 1.9) + 1.9) % 1.9 - 0.45;
+      const wave2Pos = 1.45 - ((((t * 0.11 + 0.7 - scrollPhase * 0.5) % 1.9) + 1.9) % 1.9);
+
+      // 3. Render every cut-crystal facet with restrained 3D glass gradient + rainbow dispersion
+      for (let r = 0; r < rows; r++) {
+        const worldRow = baseWorldRow + r;
+        for (let c = 0; c < cols; c++) {
+          const i0 = r * stride + c;
+          const i1 = i0 + 1;
+          const i2 = i0 + stride;
+          const i3 = i2 + 1;
+          const flip = ((worldRow + c) & 1) === 0;
+          const tris = flip
+            ? [
+                [i0, i1, i3, 0],
+                [i0, i3, i2, 1],
+              ]
+            : [
+                [i0, i1, i2, 0],
+                [i1, i3, i2, 1],
+              ];
+
+          for (let ti = 0; ti < 2; ti++) {
+            const [ia, ib, ic, subIdx] = tris[ti];
+            const va = gridVerts[ia];
+            const vb = gridVerts[ib];
+            const vc = gridVerts[ic];
+
+            const cx = (va.x + vb.x + vc.x) / 3;
+            const cy = (va.y + vb.y + vc.y) / 3;
+
+            // Deterministic per-facet 3D crystal tilt normal & spectral seed
+            const saltBase = subIdx * 17;
+            const tiltAngle = hash2(c, worldRow, 11 + saltBase) * Math.PI * 2;
+            const nx = Math.cos(tiltAngle);
+            const ny = Math.sin(tiltAngle);
+            const hueSeed = hash2(c, worldRow, 12 + saltBase);
+            const shimmerPhase = hash2(c, worldRow, 13 + saltBase) * Math.PI * 2;
+
+            // Diagonal coordinates for flowing caustic waves
+            const uDiag1 = (cx * 0.78 + cy * 0.62) / diag;
+            const uDiag2 = (cx * 0.56 - cy * 0.82 + height * 0.82) / diag;
+
+            const dW1 = uDiag1 - wave1Pos;
+            const wave1 = Math.exp(-(dW1 * dW1) / 0.036);
+            const dW2 = uDiag2 - wave2Pos;
+            const wave2 = Math.exp(-(dW2 * dW2) / 0.052) * 0.7;
+            const ripple = 0.5 + 0.5 * Math.sin(uDiag1 * 7.2 - t * 1.35 - scrollPhase * 7 + shimmerPhase);
+            const waveFacing = Math.max(0, nx * 0.72 + ny * 0.69 + 0.6) / 1.6;
+            const flowLight = Math.min(1.0, (wave1 * 0.86 + wave2 * 0.6) * (0.65 + 0.5 * waveFacing) + ripple * 0.14 + scrollBoost * 0.22);
+
+            // Mouse optical influence & angle-dependent prismatic dispersion (gentle & non-distracting)
+            const dx = cx - px;
+            const dy = cy - py;
+            const distSq = dx * dx + dy * dy;
+            let mouseLight = 0;
+            let mouseSpec = 0;
+            let angleShift = 0;
+            let lx = 0.72;
+            let ly = 0.69;
+
+            if (distSq < mouseRadiusSq) {
+              const dist = Math.sqrt(distSq);
+              const falloff = 1 - dist / mouseRadius;
+              const smoothFalloff = falloff * falloff * (3 - 2 * falloff);
+              const invD = dist > 1 ? 1 / dist : 0;
+              const dirX = dx * invD;
+              const dirY = dy * invD;
+              lx = dirX;
+              ly = dirY;
+              const facing = Math.max(0, nx * dirX + ny * dirY + 0.52) / 1.52;
+              mouseLight = smoothFalloff * pointer.energy;
+              mouseSpec = smoothFalloff * facing * facing * pointer.energy * (0.58 + pointer.speed * 0.2);
+              angleShift = (Math.atan2(dy, dx) / (Math.PI * 2) + 1) % 1;
+            }
+
+            // Chromatic dispersion across the facet: entry spectrum -> body spectrum -> exit spectrum
+            const baseHue =
+              hueSeed * 0.26 +
+              uDiag1 * 0.85 -
+              t * 0.07 -
+              scrollPhase * 0.42 +
+              mouseLight * (angleShift * 0.48 + 0.14);
+
+            const rgbStart = sampleSpectrum(stops, baseHue - 0.08);
+            const rgbMid = sampleSpectrum(stops, baseHue + 0.06);
+
+            // Total optical energy on this crystal facet
+            const totalGlow = Math.min(1.0, flowLight * 0.58 + mouseLight * 0.42 + mouseSpec * 0.62);
+
+            // Record peak glow on vertices for restrained diamond intersection glints
+            if (totalGlow > 0.64) {
+              const vGlow = Math.min(1, (totalGlow - 0.6) * 1.3);
+              if (vGlow > va.glow) {
+                va.glow = vGlow;
+                va.tint = rgbStart;
+              }
+              if (vGlow > vb.glow) {
+                vb.glow = vGlow;
+                vb.tint = rgbMid;
+              }
+            }
+
+            // Single directional crystal fill (zero per-triangle CanvasGradient allocation!)
+            const aFacet = isNight
+              ? Math.min(0.135, 0.009 + flowLight * 0.042 + mouseLight * 0.044 + mouseSpec * 0.056)
+              : Math.min(0.24, 0.034 + flowLight * 0.086 + mouseLight * 0.068 + mouseSpec * 0.078);
+
+            ctx.beginPath();
+            ctx.moveTo(va.x, va.y);
+            ctx.lineTo(vb.x, vb.y);
+            ctx.lineTo(vc.x, vc.y);
+            ctx.closePath();
+
+            // 3a. Iridescent translucent glass fill
+            ctx.fillStyle = `rgba(${rgbStart}, ${aFacet.toFixed(3)})`;
+            ctx.fill();
+
+            // 3b. Subtle pearl-white crystal specular glint (only on strongly lit facets)
+            const specPower = Math.max(0, flowLight * 0.42 + mouseSpec * 0.65 + scrollBoost * 0.22 - 0.58);
+            if (specPower > 0.05) {
+              const peakA = Math.min(specPower * (isNight ? 0.11 : 0.24), isNight ? 0.09 : 0.18);
+              ctx.fillStyle = `rgba(255, 255, 255, ${peakA.toFixed(3)})`;
+              ctx.fill();
+            }
+
+            // 3c. Luminous crystal bevel edge
+            const edgeAlpha = isNight
+              ? Math.min(0.15, 0.02 + flowLight * 0.048 + mouseLight * 0.06 + mouseSpec * 0.065)
+              : Math.min(0.28, 0.046 + flowLight * 0.092 + mouseLight * 0.088 + mouseSpec * 0.092);
+            ctx.strokeStyle = `rgba(${rgbMid}, ${edgeAlpha.toFixed(3)})`;
+            ctx.lineWidth = mouseLight > 0.35 || wave1 > 0.6 ? 0.9 : 0.7;
+            ctx.stroke();
+
+            // 3d. Delicate glass highlight ridge along light-catching bevel
+            if (specPower > 0.14 || wave1 > 0.64) {
+              const ridgeAlpha = Math.min(
+                (specPower * 0.42 + wave1 * 0.2) * (isNight ? 0.36 : 0.58),
+                isNight ? 0.16 : 0.34
+              );
+              ctx.beginPath();
+              ctx.moveTo(va.x, va.y);
+              ctx.lineTo(vb.x, vb.y);
+              ctx.strokeStyle = `rgba(255, 255, 255, ${ridgeAlpha.toFixed(3)})`;
+              ctx.lineWidth = 0.95;
+              ctx.stroke();
+            }
+          }
+        }
+      }
+
+      // 4. Delicate 4-point diamond glints on peak illuminated crystal intersections
+      for (let i = 0; i < gridVerts.length; i++) {
+        const v = gridVerts[i];
+        if (v.glow < 0.36) continue;
+        if (v.x < -20 || v.x > width + 20 || v.y < -20 || v.y > height + 20) continue;
+        const glintSize = 2.0 + v.glow * 3.0;
+        const glintAlpha = Math.min(v.glow * (isNight ? 0.36 : 0.50), isNight ? 0.36 : 0.50);
+        drawDiamondGlint(v.x, v.y, glintSize, glintAlpha, v.tint);
+      }
+
+      ctx.restore();
+    };
+
+    const drawSparkle = (sp, t, isNight, scrollParallaxY) => {
+      const palette = isNight
+        ? ['#8bd2ff', '#a2f5ec', '#ffe18f', '#f7a8b8']
+        : ['#48b2ff', '#5ee6d8', '#f5b832', '#f48fb1'];
+      const px = sp.x * width;
+      // Seamless vertical scroll parallax for starlight layer
+      const rawY = sp.y * height - scrollParallaxY;
+      const py = ((rawY % height) + height) % height;
+      const pulse = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(t * sp.twinkleSpeed + sp.phase));
+      const sz = sp.size * (0.75 + 0.35 * pulse);
+
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.globalAlpha = pulse * 0.78;
+      ctx.fillStyle = palette[sp.tint % palette.length];
+
+      if (sp.isStar) {
+        ctx.beginPath();
+        ctx.moveTo(0, -sz);
+        ctx.quadraticCurveTo(sz * 0.14, -sz * 0.14, sz, 0);
+        ctx.quadraticCurveTo(sz * 0.14, sz * 0.14, 0, sz);
+        ctx.quadraticCurveTo(-sz * 0.14, sz * 0.14, -sz, 0);
+        ctx.quadraticCurveTo(-sz * 0.14, -sz * 0.14, 0, -sz);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(0, 0, sz * 0.18, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(0, -sz * 0.7);
+        ctx.lineTo(sz * 0.55, 0);
+        ctx.lineTo(0, sz * 0.7);
+        ctx.lineTo(-sz * 0.55, 0);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    };
+
+    let lastSyncedScrollY = -999;
+    const syncCloudScrollParallax = () => {
+      if (Math.abs(scrollState.smoothY - lastSyncedScrollY) < 0.35) return;
+      lastSyncedScrollY = scrollState.smoothY;
+      const progress = Math.min(1, Math.max(0, scrollState.smoothY / cachedMaxScroll));
+      // Layered sky depth: upper background clouds drift upward; foreground bottom clouds stay anchored with gentle sink
+      const farY = (progress * 14).toFixed(1);
+      const trY = (-progress * 96).toFixed(1);
+      const midY = (-progress * 64).toFixed(1);
+      const blY = (progress * 24).toFixed(1);
+      if (rootEl) {
+        rootEl.style.setProperty('--cloud-scroll-tr', `${trY}px`);
+        rootEl.style.setProperty('--cloud-scroll-mid', `${midY}px`);
+      }
+      if (fgEl) {
+        fgEl.style.setProperty('--cloud-scroll-far', `${farY}px`);
+        fgEl.style.setProperty('--cloud-scroll-bl', `${blY}px`);
+      }
+    };
+
+    let lastTs = performance.now();
+    let lastDrawTs = 0;
+    let elapsed = 0;
+
+    const renderFrame = (ts) => {
+      if (!reducedMotion && !document.hidden) {
+        rafId = window.requestAnimationFrame(renderFrame);
+      }
+
+      // Skip painting completely while homepage intro or full-screen cloud curtain covers the viewport
+      if (document.documentElement.dataset.introStage === 'playing') {
+        lastTs = ts;
+        return;
+      }
+
+      const isActiveMotion =
+        Math.abs(scrollState.targetY - scrollState.smoothY) > 0.6 ||
+        pointer.speed > 0.04;
+      const minInterval = isActiveMotion ? 16 : 32; // 60fps during scroll/cursor motion, ~30fps calm ambient drift
+      if (!reducedMotion && ts - lastDrawTs < minInterval) return;
+      lastDrawTs = ts;
+
+      const dt = Math.min((ts - lastTs) / 1000, 0.06);
+      lastTs = ts;
+      if (!reducedMotion) elapsed += dt;
+
+      // Silky inertial scroll damping + velocity tracking
+      const prevScrollY = scrollState.smoothY;
+      const scrollEase = reducedMotion ? 1 : 1 - Math.exp(-dt * 10);
+      scrollState.smoothY += (scrollState.targetY - scrollState.smoothY) * scrollEase;
+      const instantVel = dt > 0.001 ? (scrollState.smoothY - prevScrollY) / dt : 0;
+      scrollState.velocity += (instantVel - scrollState.velocity) * (1 - Math.exp(-dt * 8));
+      syncCloudScrollParallax();
+
+      // Smooth optical light focus (tracks mouse or drifts gracefully across mesh)
+      if (!pointer.active) {
+        pointer.tx = width * (0.5 + 0.26 * Math.sin(elapsed * 0.26));
+        pointer.ty = height * (0.42 + 0.18 * Math.cos(elapsed * 0.2));
+      }
+      const ease = 1 - Math.exp(-dt * 7.5);
+      pointer.x += (pointer.tx - pointer.x) * ease;
+      pointer.y += (pointer.ty - pointer.y) * ease;
+      pointer.speed *= Math.exp(-dt * 5.0);
+      const targetEnergy = pointer.active ? Math.min(0.68 + pointer.speed * 0.1, 0.82) : 0.44;
+      pointer.energy += (targetEnergy - pointer.energy) * (1 - Math.exp(-dt * 4.2));
+
+      const isNight = document.documentElement.dataset.theme === 'night';
+
+      ctx.clearRect(0, 0, width, height);
+
+      // 1. Full-screen flowing crystal-glass prism mesh
+      drawCrystalPrismMesh(elapsed, isNight);
+
+      // 2. Subtle rising starlight & micro-motes with deeper scroll parallax
+      const starScrollY = scrollState.smoothY * 0.36;
+      for (const sp of sparkles) {
+        if (!reducedMotion) {
+          sp.y += sp.vy * dt;
+          sp.x += sp.vx * dt;
+          if (sp.y < -0.05) {
+            sp.y = 1.05;
+            sp.x = (sp.x + 0.29) % 1;
+          }
+          if (sp.x > 1.04) sp.x = -0.04;
+          if (sp.x < -0.04) sp.x = 1.04;
+        }
+        drawSparkle(sp, elapsed, isNight, starScrollY);
+      }
+    };
+
+    const startLoop = () => {
+      window.cancelAnimationFrame(rafId);
+      lastTs = performance.now();
+      rafId = window.requestAnimationFrame(renderFrame);
+    };
+
+    window.addEventListener(
+      'resize',
+      () => {
+        resize();
+        if (reducedMotion) renderFrame(performance.now());
+      },
+      { passive: true }
+    );
+
+    document.addEventListener('katsiy:themechange', () => {
+      if (reducedMotion) renderFrame(performance.now());
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        window.cancelAnimationFrame(rafId);
+      } else if (!reducedMotion) {
+        startLoop();
+      }
+    });
+
+    startLoop();
+  })();
+</script>
+
+<style is:global>
+  /* Background prism mesh + upper sky clouds stay strictly behind content (z-index: 0) */
+  .prism-clouds {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    contain: strict;
+    opacity: 1;
+    transition: opacity 780ms var(--ease-out);
+  }
+
+  /* Foreground bottom fluid cloud horizon (z-index: 20): cards & text emerge from underneath, never blocks clicks */
+  .prism-clouds-foreground {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    overflow: hidden;
+    pointer-events: none;
+    contain: strict;
+    opacity: 1;
+    transition: opacity 780ms var(--ease-out);
+  }
+
+  /* Keep prism mesh & clouds completely hidden before/during homepage intro playback */
+  html[data-intro-stage='playing'] .prism-clouds,
+  html[data-intro-stage='playing'] .prism-clouds-foreground {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .prism-flow-canvas {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .cloud-marquee {
+    position: absolute;
+    left: 0;
+    bottom: -14px;
+    z-index: 2;
+    width: 200%;
+    height: clamp(96px, 13.5vh, 156px);
+    display: flex;
+    opacity: 1;
+    translate: 0 var(--cloud-scroll-far, 0px);
+    animation: cloud-horizon-drift 64s linear infinite;
+    will-change: transform, translate;
+  }
+
+  .cloud-strip {
+    width: 50%;
+    height: 100%;
+    flex-shrink: 0;
+  }
+
+  .sky-cloud {
+    position: absolute;
+    z-index: 3;
+    height: auto;
+    will-change: transform, translate;
+  }
+
+  .sky-cloud-tr {
+    width: clamp(250px, 32vw, 460px);
+    top: calc(var(--header-h) + 8px);
+    right: -40px;
+    opacity: 0.98;
+    translate: 0 var(--cloud-scroll-tr, 0px);
+    animation: sky-cloud-float-a 24s ease-in-out infinite alternate;
+  }
+
+  .sky-cloud-bl {
+    width: clamp(230px, 28vw, 410px);
+    bottom: -26px;
+    left: -46px;
+    opacity: 1;
+    translate: 0 var(--cloud-scroll-bl, 0px);
+    animation: sky-cloud-float-b 30s ease-in-out infinite alternate;
+  }
+
+  .sky-cloud-mid {
+    width: clamp(190px, 22vw, 330px);
+    top: 44%;
+    right: 3%;
+    opacity: 0.92;
+    translate: 0 var(--cloud-scroll-mid, 0px);
+    animation: sky-cloud-float-a 36s ease-in-out infinite alternate-reverse;
+  }
+
+  @keyframes cloud-horizon-drift {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  @keyframes sky-cloud-float-a {
+    0% {
+      transform: translate3d(0, 0, 0);
+    }
+    100% {
+      transform: translate3d(-32px, 12px, 0);
+    }
+  }
+
+  @keyframes sky-cloud-float-b {
+    0% {
+      transform: translate3d(0, 0, 0);
+    }
+    100% {
+      transform: translate3d(34px, -14px, 0);
+    }
+  }
+
+  @media (max-width: 760px) {
+    .sky-cloud-mid,
+    .sky-cloud-bl {
+      display: none;
+    }
+
+    .sky-cloud-tr {
+      width: 180px;
+      right: -28px;
+      opacity: 0.78;
+    }
+
+    .cloud-marquee {
+      height: 54px;
+      bottom: -10px;
+      opacity: 0.72;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cloud-marquee,
+    .sky-cloud {
+      animation: none !important;
+      translate: 0 0 !important;
+    }
+  }
+</style>

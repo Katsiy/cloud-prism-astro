@@ -1,0 +1,483 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CursorHalo from '../components/CursorHalo.astro';
+import Header from '../components/Header.astro';
+import ConnectFooter from '../components/ConnectFooter.astro';
+import GuestbookBoard from '../components/GuestbookBoard';
+import { SITE, GUESTBOOK_CONFIG } from '../data/site';
+---
+
+<BaseLayout
+  title={`留言板 · ${SITE.siteName}`}
+  description="留个脚印、打个招呼或申请交换友链。"
+>
+  <CursorHalo />
+  <Header solid={true} />
+
+  <main id="main" class="subpage-main">
+    <section class="page-hero" aria-labelledby="gb-page-title">
+      <div class="container page-hero-inner">
+        <p class="page-hero-eyebrow" data-i18n="guestbookPage.eyebrow">Message Board</p>
+        <h1 class="page-hero-title" id="gb-page-title" data-i18n="guestbookPage.title">留言板</h1>
+        <p class="page-hero-desc" data-i18n="guestbookPage.desc">
+          路过留句话，或者聊一聊、交换友链。
+        </p>
+      </div>
+    </section>
+
+    <section class="container subpage-body">
+      <GuestbookBoard
+        client:load
+        storageKey={GUESTBOOK_CONFIG.storageKey}
+        maxLength={GUESTBOOK_CONFIG.maxLength}
+        qq={SITE.qq}
+      />
+    </section>
+  </main>
+
+  <ConnectFooter showConnect={false} />
+</BaseLayout>
+
+<style is:global>
+  .subpage-body {
+    padding-bottom: clamp(64px, 8vw, 108px);
+  }
+
+  .guestbook-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: clamp(24px, 3.5vw, 40px);
+    align-items: start;
+  }
+
+  .guestbook-form-card,
+  .guestbook-card {
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-soft), inset 0 1px 0 var(--rim-highlight);
+  }
+
+  .guestbook-form-card {
+    padding: clamp(24px, 3.2vw, 34px);
+  }
+
+  .guestbook-card-head,
+  .guestbook-list-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-bottom: 12px;
+  }
+
+  .guestbook-card-head h2,
+  .guestbook-list-head h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 2vw, 1.75rem);
+    color: var(--text-primary);
+  }
+
+  .guestbook-badge {
+    padding: 3px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: var(--accent-gold-soft);
+    color: var(--accent-gold);
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  .guestbook-hint {
+    margin: 0 0 22px;
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+    line-height: 1.65;
+  }
+
+  .guestbook-form {
+    display: grid;
+    gap: 16px;
+  }
+
+  .guestbook-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .guestbook-field {
+    display: grid;
+    gap: 6px;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .guestbook-label-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .guestbook-label-line em {
+    font-style: normal;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .guestbook-field input,
+  .guestbook-field textarea {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface-solid);
+    color: var(--text-primary);
+    font: inherit;
+    font-weight: 400;
+    transition: border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+  }
+
+  .guestbook-field textarea {
+    resize: vertical;
+    min-height: 116px;
+  }
+
+  .guestbook-field input:focus,
+  .guestbook-field textarea:focus {
+    outline: none;
+    border-color: var(--accent-azure);
+    box-shadow: 0 0 0 3px var(--accent-azure-soft);
+  }
+
+  .guestbook-moods {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .guestbook-feedback {
+    margin: 0;
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+
+  .guestbook-feedback.is-error {
+    color: var(--accent-crimson);
+  }
+
+  .guestbook-feedback.is-ok {
+    color: var(--accent-azure);
+  }
+
+  .guestbook-submit-row {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .guestbook-list-head span {
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+  }
+
+  .guestbook-empty {
+    padding: clamp(28px, 4vw, 44px);
+    text-align: center;
+  }
+
+  .guestbook-empty p {
+    margin: 0 0 6px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .guestbook-empty span {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+  }
+
+  .guestbook-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 14px;
+  }
+
+  .guestbook-item {
+    padding: 20px 22px;
+    border-radius: var(--radius-md);
+  }
+
+  .guestbook-item-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-bottom: 10px;
+  }
+
+  .guestbook-author {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .guestbook-author strong {
+    color: var(--text-primary);
+  }
+
+  .guestbook-author a:hover {
+    color: var(--accent-azure);
+  }
+
+  .guestbook-mood-tag {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--accent-azure-soft);
+    color: var(--accent-azure);
+    font-size: 0.76rem;
+    font-weight: 600;
+  }
+
+  .guestbook-item-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .guestbook-delete {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .guestbook-delete:hover {
+    color: var(--accent-crimson);
+  }
+
+  .guestbook-content {
+    margin: 0;
+    color: var(--text-secondary);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .guestbook-shell {
+    display: grid;
+    gap: clamp(28px, 4vw, 44px);
+  }
+
+  .guestbook-hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .guestbook-list-tools {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .guestbook-admin-toggle,
+  .guestbook-mini-btn,
+  .guestbook-retry-btn {
+    min-height: 30px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-weight: 500;
+    transition: border-color 160ms var(--ease-out), color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+  }
+
+  .guestbook-admin-toggle:hover,
+  .guestbook-mini-btn:hover,
+  .guestbook-retry-btn:hover {
+    border-color: var(--accent-azure);
+    color: var(--accent-azure);
+    background: var(--accent-azure-soft);
+  }
+
+  .guestbook-retry-btn {
+    margin-top: 12px;
+  }
+
+  .guestbook-reply {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    border-left: 2px solid var(--accent-azure);
+    background: var(--bg-subtle);
+  }
+
+  .guestbook-reply-label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--accent-azure);
+    margin-bottom: 4px;
+  }
+
+  .guestbook-reply p {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--text-primary);
+    white-space: pre-wrap;
+  }
+
+  .guestbook-admin-panel {
+    padding: clamp(22px, 3vw, 32px);
+  }
+
+  .guestbook-admin-head-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .guestbook-admin-login {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .guestbook-admin-login input,
+  .guestbook-admin-reply-row input {
+    flex: 1 1 240px;
+    min-height: 40px;
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface-solid);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: var(--text-sm);
+  }
+
+  .guestbook-admin-body {
+    display: grid;
+    gap: 18px;
+  }
+
+  .guestbook-admin-empty {
+    margin: 4px 0 0;
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+  }
+
+  .guestbook-admin-item {
+    padding: 18px 20px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-subtle);
+    display: grid;
+    gap: 10px;
+  }
+
+  .guestbook-admin-site {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .guestbook-admin-site a {
+    color: var(--accent-azure);
+    text-decoration: underline;
+  }
+
+  .guestbook-status-pill {
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 600;
+  }
+
+  .guestbook-status-pill.is-pending {
+    background: var(--accent-gold-soft);
+    color: var(--accent-gold);
+  }
+
+  .guestbook-status-pill.is-approved {
+    background: rgba(52, 199, 138, 0.16);
+    color: #1f9d6c;
+  }
+
+  .guestbook-admin-reply-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    padding-top: 6px;
+  }
+
+  .guestbook-admin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .guestbook-action-btn {
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface-solid);
+    color: var(--text-primary);
+    font-size: 0.8rem;
+    font-weight: 600;
+    transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+  }
+
+  .guestbook-action-btn:hover {
+    border-color: var(--accent-azure);
+    background: var(--accent-azure-soft);
+  }
+
+  .guestbook-action-btn.is-approve {
+    border-color: transparent;
+    background: linear-gradient(135deg, #1d6ec4 0%, #3b7cc4 60%, #c98c1c 100%);
+    color: #ffffff;
+  }
+
+  .guestbook-action-btn.is-danger:hover {
+    border-color: var(--accent-crimson);
+    color: var(--accent-crimson);
+    background: rgba(166, 43, 49, 0.1);
+  }
+
+  .guestbook-action-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  @media (max-width: 960px) {
+    .guestbook-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .guestbook-row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

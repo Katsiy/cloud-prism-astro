@@ -1,0 +1,139 @@
+/* ==========================================================================
+   Cloud Prism · Dual-Chromatic Artbook & Prismatic Cloud Design Tokens
+   Customizable 10-color palette for Day & Night themes:
+   Azure (#6CC0F5) × Amber Gold (#E8AD36) × Dawn Rose (#F0A8A0) × Cloud Mist (#E6ECF2)
+   ========================================================================== */
+
+:root {
+  /* Typography: Clean Modern Geometric Humanist Sans (EN/Digits + SC) */
+  --font-display: 'Plus Jakarta Sans', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-sans: 'Plus Jakarta Sans', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+
+  /* Strictly 3 body scale steps below the hero */
+  --text-h2: clamp(1.9rem, 3.1vw, 2.55rem);
+  --text-body: 1rem;
+  --text-sm: 0.875rem;
+
+  /* Layout geometry */
+  --container-max: min(1560px, 90vw);
+  --container-wide: min(1760px, 94vw);
+  --container-pad: clamp(16px, 2.8vw, 40px);
+  --section-gap: clamp(64px, 9vw, 132px);
+  --header-h: 72px;
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 28px;
+
+  /* Motion (extended with animation-principles curves) */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+
+  /* Day Mode · 晴云宣纸 (Crystal-clear bright sky paper) */
+  color-scheme: light;
+  --bg-page: #f5f9ff;
+  --bg-surface: rgba(255, 255, 255, 0.94);
+  --glass-bg: rgba(255, 255, 255, 0.88);
+  --bg-surface-solid: #ffffff;
+  --bg-subtle: #eaf2fb;
+  --bg-header-scrolled: rgba(250, 253, 255, 0.86);
+
+  --text-primary: #142034;
+  --text-secondary: #415472;
+  --text-muted: #5d7292;
+
+  --accent-azure: #1d6ec4;
+  --accent-azure-bright: #6cc0f5;
+  --accent-azure-soft: rgba(29, 110, 196, 0.1);
+  --accent-azure-glow: rgba(108, 192, 245, 0.38);
+
+  --accent-gold: #b0700a;
+  --accent-gold-bright: #e8ad36;
+  --accent-gold-soft: rgba(232, 173, 54, 0.16);
+
+  --accent-rose: #e39a95;
+  --accent-crimson: #a62b31;
+
+  --border-subtle: rgba(21, 35, 62, 0.085);
+  --border-strong: rgba(21, 35, 62, 0.16);
+  --rim-highlight: rgba(255, 255, 255, 0.96);
+  --foil-gradient: linear-gradient(125deg, #52b8ff 0%, #98f2e8 28%, #f2bc46 62%, #f49eb0 100%);
+
+  /* Sculpted Cloud & Crystal Prism Tokens (Day · maimai PRiSM Luminous Sky) */
+  --cloud-fill-top: rgba(255, 255, 255, 0.98);
+  --cloud-fill-mid: rgba(240, 248, 255, 0.94);
+  --cloud-fill-bottom: rgba(206, 232, 255, 0.88);
+  --cloud-rim: rgba(108, 192, 245, 0.42);
+  --cloud-shadow: rgba(66, 134, 210, 0.14);
+  --cloud-opacity: 0.94;
+  --cloud-horizon-opacity: 0.72;
+  --prism-shard-opacity: 0.88;
+  --curtain-bg-top: #edf6ff;
+  --curtain-bg-bottom: #d2e8ff;
+  --curtain-cloud-main: #ffffff;
+  --curtain-cloud-shade: #d3e9ff;
+  --curtain-cloud-back: rgba(218, 238, 255, 0.94);
+  --curtain-title-gradient: linear-gradient(125deg, #1b6fc9 0%, #2a9db8 38%, #c57e12 72%, #c95f7a 100%);
+
+  --shadow-soft: 0 12px 34px rgba(22, 48, 88, 0.065), 0 2px 6px rgba(22, 48, 88, 0.035);
+  --shadow-lift: 0 26px 58px rgba(22, 48, 88, 0.13), 0 4px 14px rgba(108, 192, 245, 0.16);
+  --hero-scrim-bottom: rgba(10, 18, 34, 0.78);
+  --hero-scrim-mid: rgba(12, 23, 44, 0.34);
+  --hero-seam: #f5f9ff;
+  --paper-grain-opacity: 0.022;
+}
+
+html[data-theme='night'] {
+  /* Night Mode · 星夜绮梦 */
+  color-scheme: dark;
+  --bg-page: #080e1b;
+  --bg-surface: rgba(17, 26, 46, 0.9);
+  --glass-bg: rgba(15, 24, 44, 0.84);
+  --bg-surface-solid: #111a2e;
+  --bg-subtle: #0e1628;
+  --bg-header-scrolled: rgba(10, 17, 32, 0.82);
+
+  --text-primary: #f1f6fd;
+  --text-secondary: #b4c6e0;
+  --text-muted: #849bb9;
+
+  --accent-azure: #6cc0f5;
+  --accent-azure-bright: #8bd2ff;
+  --accent-azure-soft: rgba(108, 192, 245, 0.14);
+  --accent-azure-glow: rgba(108, 192, 245, 0.3);
+
+  --accent-gold: #f5c451;
+  --accent-gold-bright: #ffe18f;
+  --accent-gold-soft: rgba(245, 196, 81, 0.16);
+
+  --accent-rose: #f0a8a0;
+  --accent-crimson: #df545c;
+
+  --border-subtle: rgba(180, 214, 250, 0.12);
+  --border-strong: rgba(180, 214, 250, 0.24);
+  --rim-highlight: rgba(248, 214, 141, 0.18);
+  --foil-gradient: linear-gradient(125deg, #6cc0f5 0%, #a2f5ec 30%, #ffe18f 64%, #f7a8b8 100%);
+
+  /* Sculpted Cloud & Crystal Prism Tokens (Night · Starry Prism Twilight) */
+  --cloud-fill-top: rgba(34, 58, 102, 0.78);
+  --cloud-fill-mid: rgba(22, 38, 72, 0.8);
+  --cloud-fill-bottom: rgba(12, 22, 46, 0.86);
+  --cloud-rim: rgba(139, 210, 255, 0.34);
+  --cloud-shadow: rgba(0, 0, 0, 0.48);
+  --cloud-opacity: 0.8;
+  --cloud-horizon-opacity: 0.6;
+  --prism-shard-opacity: 0.8;
+  --curtain-bg-top: #101e3b;
+  --curtain-bg-bottom: #070d1a;
+  --curtain-cloud-main: #182c54;
+  --curtain-cloud-shade: #0d1935;
+  --curtain-cloud-back: rgba(26, 48, 90, 0.94);
+  --curtain-title-gradient: linear-gradient(125deg, #74c7ff 0%, #9df5ec 34%, #ffe394 68%, #f8aec0 100%);
+
+  --shadow-soft: 0 14px 40px rgba(0, 0, 0, 0.38), 0 2px 8px rgba(0, 0, 0, 0.24);
+  --shadow-lift: 0 28px 66px rgba(0, 0, 0, 0.54), 0 0 34px rgba(108, 192, 245, 0.18);
+  --hero-scrim-bottom: rgba(6, 11, 22, 0.88);
+  --hero-scrim-mid: rgba(8, 14, 27, 0.44);
+  --hero-seam: #080e1b;
+  --paper-grain-opacity: 0.032;
+}

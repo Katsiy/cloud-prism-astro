@@ -1,0 +1,860 @@
+---
+import CloudCanvas from './CloudCanvas';
+import { SITE, MEDIA } from '../data/site';
+
+const heroIntro = MEDIA.heroIntro;
+const heroVideo = MEDIA.heroVideo;
+const heroPoster = MEDIA.images['hero-poster'];
+---
+
+<section id="top" class="hero-stage" aria-labelledby="hero-title">
+  <!-- Stacked dual-video live wallpaper: intro curtain-raiser -> seamless loop -->
+  <div class="hero-media" aria-hidden="true">
+    <!-- Soft blurred ambient sky echo for seamless vertical mobile framing -->
+    <img
+      class="hero-ambient-backdrop"
+      src={heroPoster.src}
+      alt=""
+      aria-hidden="true"
+      decoding="async"
+    />
+    <div class="hero-media-frame">
+      <img
+        class="hero-poster-img"
+        src={heroPoster.src}
+        alt=""
+        width={heroPoster.width}
+        height={heroPoster.height}
+        fetchpriority="high"
+        decoding="async"
+      />
+      {
+        heroVideo && (
+          <video
+            id="hero-loop-video"
+            class="hero-video hero-video-loop"
+            loop
+            muted
+            playsinline
+            preload="metadata"
+            controlsList="nodownload noplaybackrate"
+            disablePictureInPicture
+            poster={heroVideo.poster}
+            width={heroVideo.width}
+            height={heroVideo.height}
+          >
+            <source src={heroVideo.src} type="video/mp4" />
+          </video>
+        )
+      }
+      {
+        heroIntro && (
+          <video
+            id="hero-intro-video"
+            class="hero-video hero-video-intro"
+            autoplay
+            muted
+            playsinline
+            preload="auto"
+            controlsList="nodownload noplaybackrate"
+            disablePictureInPicture
+            width={heroIntro.width}
+            height={heroIntro.height}
+          >
+            <source src={heroIntro.src} type="video/mp4" />
+          </video>
+        )
+      }
+    </div>
+  </div>
+
+  <!-- Delicate starlight motes harmonizing with live wallpaper -->
+  <CloudCanvas client:load />
+
+  <!-- Cinematic dusk vignette & seamless transition into page canvas -->
+  <div class="hero-scrim" aria-hidden="true"></div>
+
+  <!-- Soft drifting cloud-mist bridge dissolving Hero bottom seamlessly into prism sky -->
+  <div class="hero-cloud-bridge" aria-hidden="true">
+    <div class="hero-mist-track hero-mist-back">
+      <svg class="hero-mist-svg" viewBox="0 0 1440 160" preserveAspectRatio="none" fill="none">
+        <path d="M0,160 L0,92 C110,56 220,54 330,86 C430,44 560,36 690,74 C800,38 940,34 1060,72 C1180,46 1310,52 1440,92 L1440,160 Z" fill="var(--cloud-fill-mid)" />
+      </svg>
+      <svg class="hero-mist-svg" viewBox="0 0 1440 160" preserveAspectRatio="none" fill="none">
+        <path d="M0,160 L0,92 C110,56 220,54 330,86 C430,44 560,36 690,74 C800,38 940,34 1060,72 C1180,46 1310,52 1440,92 L1440,160 Z" fill="var(--cloud-fill-mid)" />
+      </svg>
+    </div>
+    <div class="hero-mist-track hero-mist-front">
+      <svg class="hero-mist-svg" viewBox="0 0 1440 160" preserveAspectRatio="none" fill="none">
+        <path d="M0,160 L0,112 C95,78 210,82 315,108 C425,68 555,66 675,102 C795,62 935,64 1055,98 C1175,70 1305,74 1440,112 L1440,160 Z" fill="var(--bg-page)" />
+      </svg>
+      <svg class="hero-mist-svg" viewBox="0 0 1440 160" preserveAspectRatio="none" fill="none">
+        <path d="M0,160 L0,112 C95,78 210,82 315,108 C425,68 555,66 675,102 C795,62 935,64 1055,98 C1175,70 1305,74 1440,112 L1440,160 Z" fill="var(--bg-page)" />
+      </svg>
+    </div>
+    <div class="hero-mist-fade"></div>
+  </div>
+
+  <!-- Architectural artbook hairline frame with four-point star corner ornaments -->
+  <div class="hero-frame" aria-hidden="true">
+    <svg class="corner corner-tl" viewBox="0 0 28 28" fill="none">
+      <path d="M1 27V7C1 3.686 3.686 1 7 1H27" stroke="currentColor" stroke-width="1" />
+      <path d="M10 6L11.1 8.9L14 10L11.1 11.1L10 14L8.9 11.1L6 10L8.9 8.9Z" fill="currentColor" />
+    </svg>
+    <svg class="corner corner-tr" viewBox="0 0 28 28" fill="none">
+      <path d="M27 27V7C27 3.686 24.314 1 21 1H1" stroke="currentColor" stroke-width="1" />
+      <path d="M18 6L19.1 8.9L22 10L19.1 11.1L18 14L16.9 11.1L14 10L16.9 8.9Z" fill="currentColor" />
+    </svg>
+    <svg class="corner corner-bl" viewBox="0 0 28 28" fill="none">
+      <path d="M1 1V21C1 24.314 3.686 27 7 27H27" stroke="currentColor" stroke-width="1" />
+    </svg>
+    <svg class="corner corner-br" viewBox="0 0 28 28" fill="none">
+      <path d="M27 1V21C27 24.314 24.314 27 21 27H1" stroke="currentColor" stroke-width="1" />
+    </svg>
+  </div>
+
+  <!-- Lower editorial title band leaving Katsiy's eyes & camera unobstructed -->
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <p class="hero-signature" aria-hidden="true">
+        <span class="sig-star">✦</span>
+        <span data-i18n="site.heroSub">Echo of Tinkles</span>
+      </p>
+      <h1 id="hero-title" class="hero-title" data-i18n="site.heroTitle">空铃余响</h1>
+      <p class="hero-lead" data-i18n="site.heroLine">{SITE.heroLine}</p>
+    </div>
+
+    <div class="hero-controls">
+      <a class="hero-cta" href="#persona">
+        <span data-i18n="site.heroCta">{SITE.heroCta}</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 5v14M19 12l-7 7-7-7"></path>
+        </svg>
+      </a>
+
+      {
+        heroIntro && (
+          <button
+            type="button"
+            class="hero-motion-btn"
+            id="hero-intro-replay"
+            aria-label="重播入场动画"
+            title="重播入场动画"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+          </button>
+        )
+      }
+
+      {
+        heroVideo && (
+          <button
+            type="button"
+            class="hero-motion-btn"
+            id="hero-video-toggle"
+            aria-label="暂停或播放动态壁纸"
+            aria-pressed="false"
+            title="暂停 / 播放动态壁纸"
+          >
+            <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="5" width="4" height="14" rx="1.2" />
+              <rect x="14" y="5" width="4" height="14" rx="1.2" />
+            </svg>
+            <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M8 5.6v12.8l10.6-6.4L8 5.6Z" />
+            </svg>
+          </button>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    const root = document.documentElement;
+    const intro = document.getElementById('hero-intro-video');
+    const loop = document.getElementById('hero-loop-video');
+    const toggle = document.getElementById('hero-video-toggle');
+    const replay = document.getElementById('hero-intro-replay');
+    const hero = document.getElementById('top');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let userPaused = false;
+    let handoffTimer = 0;
+    let failsafeTimer = 0;
+    let handedOff = false;
+
+    const syncState = () => {
+      const activeVideo = root.dataset.introStage === 'playing' && intro instanceof HTMLVideoElement ? intro : loop;
+      const paused = activeVideo instanceof HTMLVideoElement ? activeVideo.paused : true;
+      toggle?.setAttribute('aria-pressed', String(paused));
+      if (toggle) toggle.dataset.paused = String(paused);
+    };
+
+    const startReveal = () => {
+      if (root.dataset.introStage === 'playing') {
+        root.dataset.introStage = 'revealing';
+      }
+    };
+
+    const finishIntro = () => {
+      if (handedOff) return;
+      handedOff = true;
+      window.clearTimeout(failsafeTimer);
+      startReveal();
+      if (loop instanceof HTMLVideoElement && !userPaused && !reduced) {
+        loop.play().catch(() => {});
+      }
+      if (intro instanceof HTMLVideoElement) {
+        intro.classList.add('is-fading');
+        handoffTimer = window.setTimeout(() => {
+          intro.pause();
+          intro.style.display = 'none';
+          root.dataset.introStage = 'looping';
+          syncState();
+        }, 280);
+      } else {
+        root.dataset.introStage = 'looping';
+        syncState();
+      }
+    };
+
+    const runIntroSequence = () => {
+      window.clearTimeout(handoffTimer);
+      window.clearTimeout(failsafeTimer);
+      if (reduced || !(intro instanceof HTMLVideoElement)) {
+        root.dataset.introStage = 'looping';
+        if (intro instanceof HTMLVideoElement) intro.style.display = 'none';
+        if (loop instanceof HTMLVideoElement) loop.pause();
+        syncState();
+        return;
+      }
+
+      handedOff = false;
+      userPaused = false;
+      root.dataset.introStage = 'playing';
+      intro.style.display = 'block';
+      intro.classList.remove('is-fading');
+      intro.currentTime = 0;
+
+      if (loop instanceof HTMLVideoElement) {
+        loop.pause();
+        loop.currentTime = 0;
+      }
+
+      intro.play().catch(() => {
+        // Fallback smoothly if browser blocks autoplay
+        finishIntro();
+      });
+
+      // Guarantee UI emergence even if playback stalls
+      failsafeTimer = window.setTimeout(() => {
+        startReveal();
+      }, 3600);
+      syncState();
+    };
+
+    let loopPreloaded = false;
+    const ensureLoopPreloaded = () => {
+      if (loopPreloaded || !(loop instanceof HTMLVideoElement)) return;
+      loopPreloaded = true;
+      loop.preload = 'auto';
+      if (loop.readyState < 2) loop.load();
+    };
+
+    if (intro instanceof HTMLVideoElement) {
+      intro.addEventListener('timeupdate', () => {
+        if (handedOff) return;
+        if (intro.currentTime >= 1.2) {
+          ensureLoopPreloaded();
+        }
+        if (intro.currentTime >= 3.2) {
+          startReveal();
+        }
+        if (Number.isFinite(intro.duration) && intro.duration > 0 && intro.currentTime >= intro.duration - 0.14) {
+          finishIntro();
+        }
+      });
+      intro.addEventListener('ended', finishIntro);
+      intro.addEventListener('error', finishIntro);
+    }
+
+    if (loop instanceof HTMLVideoElement) {
+      loop.addEventListener('play', syncState);
+      loop.addEventListener('pause', syncState);
+    }
+
+    const introAlreadySeen = (() => {
+      try {
+        return sessionStorage.getItem('katsiy-intro-seen') === '1';
+      } catch {
+        return false;
+      }
+    })();
+
+    const shouldPlayInitialIntro =
+      root.dataset.introStage === 'playing' && !introAlreadySeen && !reduced && window.scrollY <= 36;
+
+    if (!shouldPlayInitialIntro) {
+      root.dataset.introStage = 'looping';
+      if (intro instanceof HTMLVideoElement) {
+        intro.pause();
+        intro.style.display = 'none';
+      }
+      if (loop instanceof HTMLVideoElement && !reduced) {
+        loop.play().catch(() => {});
+      }
+      syncState();
+    } else {
+      try {
+        sessionStorage.setItem('katsiy-intro-seen', '1');
+      } catch {}
+      runIntroSequence();
+    }
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (window.scrollY > 36 && root.dataset.introStage === 'playing') {
+          startReveal();
+        }
+      },
+      { passive: true }
+    );
+
+    toggle?.addEventListener('click', () => {
+      if (root.dataset.introStage === 'playing' && intro instanceof HTMLVideoElement) {
+        if (intro.paused) {
+          userPaused = false;
+          intro.play().catch(() => {});
+        } else {
+          userPaused = true;
+          intro.pause();
+          startReveal();
+        }
+        syncState();
+        return;
+      }
+
+      if (!(loop instanceof HTMLVideoElement)) return;
+      if (loop.paused) {
+        userPaused = false;
+        loop.play().catch(() => {});
+      } else {
+        userPaused = true;
+        loop.pause();
+      }
+      syncState();
+    });
+
+    replay?.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      runIntroSequence();
+    });
+
+    // Save GPU/battery automatically when scrolled below the Hero
+    if (hero && 'IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (!entry) return;
+          if (entry.isIntersecting) {
+            if (!userPaused && !reduced && root.dataset.introStage === 'looping' && loop instanceof HTMLVideoElement) {
+              loop.play().catch(() => {});
+            }
+          } else {
+            if (loop instanceof HTMLVideoElement && !loop.paused) loop.pause();
+            if (intro instanceof HTMLVideoElement && !intro.paused && root.dataset.introStage !== 'playing') intro.pause();
+          }
+        },
+        { threshold: 0.05 }
+      );
+      observer.observe(hero);
+    }
+  })();
+</script>
+
+<style>
+  .hero-stage {
+    position: relative;
+    z-index: 25;
+    height: 100svh;
+    min-height: 640px;
+    max-height: 980px;
+    width: 100%;
+    padding-top: var(--header-h);
+    padding-bottom: clamp(72px, 9.2vh, 112px);
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+    background: #0d1a31;
+  }
+
+  .hero-media {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .hero-ambient-backdrop {
+    display: none;
+  }
+
+  .hero-media-frame {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .hero-poster-img,
+  .hero-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 42% 26%;
+    transform: scale(1.01);
+  }
+
+  .hero-video-loop {
+    z-index: 1;
+  }
+
+  :global(html[data-intro-stage='playing']) .hero-poster-img,
+  :global(html[data-intro-stage='playing']) .hero-video-loop {
+    opacity: 0;
+  }
+
+  .hero-video-intro {
+    z-index: 2;
+    opacity: 1;
+    transition: opacity 280ms var(--ease-out);
+  }
+
+  .hero-video-intro.is-fading {
+    opacity: 0;
+  }
+
+  .hero-stage :global(.hero-canvas) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 3;
+    opacity: 0.55;
+    transition: opacity 760ms var(--ease-out);
+  }
+
+  :global(html[data-intro-stage='playing']) .hero-stage :global(.hero-canvas) {
+    opacity: 0;
+  }
+
+  .hero-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    background:
+      linear-gradient(
+        180deg,
+        rgba(8, 16, 32, 0.32) 0%,
+        rgba(8, 16, 32, 0.04) 22%,
+        rgba(8, 16, 32, 0.02) 52%,
+        var(--hero-scrim-mid) 72%,
+        var(--hero-scrim-bottom) 88%,
+        var(--hero-seam) 100%
+      ),
+      radial-gradient(60% 42% at 18% 88%, rgba(8, 16, 34, 0.52), transparent 72%);
+    opacity: 1;
+    transition: opacity 820ms var(--ease-out);
+  }
+
+  :global(html[data-intro-stage='playing']) .hero-scrim {
+    opacity: 0;
+  }
+
+  /* Animated soft cloud-mist bridge dissolving Hero bottom seamlessly into the prism sky below */
+  .hero-cloud-bridge {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: clamp(104px, 15vh, 168px);
+    z-index: 5;
+    pointer-events: none;
+    overflow: hidden;
+    opacity: 1;
+    transition: opacity 820ms var(--ease-out);
+  }
+
+  :global(html[data-intro-stage='playing']) .hero-cloud-bridge {
+    opacity: 0;
+  }
+
+  .hero-mist-track {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 200%;
+    height: 100%;
+    display: flex;
+    will-change: transform;
+  }
+
+  .hero-mist-back {
+    opacity: 0.72;
+    animation: hero-mist-drift-slow 38s linear infinite;
+  }
+
+  .hero-mist-front {
+    opacity: 0.98;
+    animation: hero-mist-drift-fast 26s linear infinite reverse;
+  }
+
+  .hero-mist-svg {
+    width: 50%;
+    height: 100%;
+    flex-shrink: 0;
+  }
+
+  .hero-mist-fade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      transparent 0%,
+      color-mix(in srgb, var(--bg-page) 38%, transparent) 54%,
+      var(--bg-page) 94%,
+      var(--bg-page) 100%
+    );
+  }
+
+  @keyframes hero-mist-drift-slow {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  @keyframes hero-mist-drift-fast {
+    from {
+      transform: translate3d(0, 4px, 0);
+    }
+    50% {
+      transform: translate3d(-25%, -3px, 0);
+    }
+    to {
+      transform: translate3d(-50%, 4px, 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-mist-track {
+      animation: none !important;
+    }
+  }
+
+  .hero-frame {
+    position: absolute;
+    inset: calc(var(--header-h) + 14px) 22px 46px;
+    z-index: 5;
+    pointer-events: none;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 18px;
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 76%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 0%, #000 76%, transparent 100%);
+    opacity: 1;
+    transition: opacity 820ms var(--ease-out) 80ms;
+  }
+
+  :global(html[data-intro-stage='playing']) .hero-frame {
+    opacity: 0;
+  }
+
+  .corner {
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    color: rgba(255, 229, 158, 0.72);
+  }
+
+  .corner-tl {
+    top: -1px;
+    left: -1px;
+  }
+
+  .corner-tr {
+    top: -1px;
+    right: -1px;
+  }
+
+  .corner-bl {
+    bottom: -1px;
+    left: -1px;
+    color: rgba(139, 210, 255, 0.6);
+  }
+
+  .corner-br {
+    bottom: -1px;
+    right: -1px;
+    color: rgba(255, 229, 158, 0.6);
+  }
+
+  .hero-inner {
+    position: relative;
+    z-index: 6;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px 40px;
+  }
+
+  .hero-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 580px;
+  }
+
+  .hero-signature,
+  .hero-title,
+  .hero-lead,
+  .hero-controls {
+    transition: opacity 820ms var(--ease-out), transform 820ms var(--ease-out);
+  }
+
+  .hero-signature {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(0.95rem, 1.35vw, 1.15rem);
+    letter-spacing: 0.09em;
+    color: rgba(255, 236, 184, 0.94);
+    text-shadow: 0 2px 14px rgba(6, 12, 26, 0.6);
+    transition-delay: 120ms;
+  }
+
+  .sig-star {
+    font-style: normal;
+    color: #ffe18f;
+    font-size: 0.85em;
+  }
+
+  .hero-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(3.15rem, 6.4vw, 5.2rem);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: 0.08em;
+    color: #ffffff;
+    text-shadow:
+      0 4px 28px rgba(7, 16, 36, 0.65),
+      0 0 42px rgba(108, 192, 245, 0.28);
+    transition-delay: 160ms;
+  }
+
+  .hero-lead {
+    margin: 2px 0 0;
+    font-size: clamp(1rem, 1.3vw, 1.125rem);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: rgba(239, 246, 255, 0.92);
+    text-shadow: 0 2px 16px rgba(6, 12, 26, 0.68);
+    transition-delay: 260ms;
+  }
+
+  .hero-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 4px;
+    transition-delay: 360ms;
+  }
+
+  :global(html[data-intro-stage='playing']) .hero-signature,
+  :global(html[data-intro-stage='playing']) .hero-title,
+  :global(html[data-intro-stage='playing']) .hero-lead,
+  :global(html[data-intro-stage='playing']) .hero-controls {
+    opacity: 0;
+    transform: translateY(16px);
+    pointer-events: none;
+    transition-delay: 0ms;
+  }
+
+  .hero-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 50px;
+    padding: 0 28px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 225, 143, 0.56);
+    background: linear-gradient(135deg, rgba(16, 30, 56, 0.68) 0%, rgba(28, 56, 98, 0.64) 100%);
+    -webkit-backdrop-filter: saturate(160%) blur(14px);
+    backdrop-filter: saturate(160%) blur(14px);
+    color: #ffffff;
+    font-size: var(--text-body);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.34),
+      0 14px 36px rgba(6, 14, 30, 0.42),
+      0 0 22px rgba(108, 192, 245, 0.22);
+    transition: transform 220ms var(--ease-out), border-color 220ms var(--ease-out), box-shadow 220ms var(--ease-out), background 220ms var(--ease-out);
+  }
+
+  .hero-cta svg {
+    transition: transform 220ms var(--ease-out);
+  }
+
+  .hero-cta:hover {
+    transform: translateY(-2px);
+    border-color: #ffe18f;
+    background: linear-gradient(135deg, rgba(31, 110, 194, 0.88) 0%, rgba(196, 134, 24, 0.86) 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 246, 214, 0.6),
+      0 18px 42px rgba(12, 34, 72, 0.5),
+      0 0 30px rgba(245, 196, 81, 0.36);
+  }
+
+  .hero-cta:hover svg {
+    transform: translateY(3px);
+  }
+
+  .hero-cta:active {
+    transform: scale(0.97);
+  }
+
+  .hero-motion-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(12, 22, 42, 0.48);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    color: rgba(245, 250, 255, 0.9);
+    display: grid;
+    place-items: center;
+    transition: border-color 180ms var(--ease-out), background-color 180ms var(--ease-out), transform 180ms var(--ease-out);
+  }
+
+  .hero-motion-btn:hover {
+    border-color: #8bd2ff;
+    background: rgba(22, 44, 82, 0.72);
+    transform: translateY(-1px);
+  }
+
+  .hero-motion-btn:active {
+    transform: scale(0.94);
+  }
+
+  .hero-motion-btn svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .hero-motion-btn .icon-play {
+    display: none;
+  }
+
+  .hero-motion-btn[data-paused='true'] .icon-pause {
+    display: none;
+  }
+
+  .hero-motion-btn[data-paused='true'] .icon-play {
+    display: block;
+  }
+
+  @media (max-width: 820px) {
+    .hero-stage {
+      height: 100svh;
+      height: 100dvh;
+      min-height: 600px;
+      max-height: none;
+      padding-top: calc(var(--header-h) + 12px);
+      padding-bottom: clamp(64px, 9.5vh, 104px);
+    }
+
+    /* Soft atmospheric backdrop prevents harsh letterboxing while keeping full-bleed immersion */
+    .hero-ambient-backdrop {
+      display: block;
+      position: absolute;
+      inset: -24px;
+      width: calc(100% + 48px);
+      height: calc(100% + 48px);
+      object-fit: cover;
+      object-position: 42% 30%;
+      filter: blur(26px) saturate(1.18) brightness(0.62);
+      transform: scale(1.08);
+      opacity: 0.9;
+    }
+
+    /* Balanced cinematic stage window: shows both eyes, ears, bells, butterflies & camera cleanly */
+    .hero-media-frame {
+      position: absolute;
+      top: calc(var(--header-h) + 2vh);
+      left: 0;
+      right: 0;
+      bottom: auto;
+      height: clamp(300px, 52vh, 460px);
+      -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 78%, transparent 100%);
+      mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 78%, transparent 100%);
+    }
+
+    .hero-poster-img,
+    .hero-video {
+      object-position: 42% 24%;
+      transform: none;
+    }
+
+    .hero-cloud-bridge {
+      height: 58px;
+    }
+
+    .hero-scrim {
+      background:
+        linear-gradient(
+          180deg,
+          rgba(8, 16, 32, 0.42) 0%,
+          rgba(8, 16, 32, 0.06) 18%,
+          rgba(8, 16, 32, 0.06) 46%,
+          rgba(8, 16, 32, 0.68) 70%,
+          rgba(8, 16, 32, 0.9) 88%,
+          var(--hero-seam) 100%
+        );
+    }
+
+    .hero-frame {
+      display: none;
+    }
+
+    .hero-inner {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .hero-title {
+      font-size: clamp(2.5rem, 10.5vw, 3.4rem);
+    }
+
+    .hero-lead {
+      font-size: 0.94rem;
+    }
+  }
+</style>

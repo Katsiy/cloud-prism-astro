@@ -1,0 +1,354 @@
+{
+  "images": {
+    "hero-poster": {
+      "src": "/media/hero-poster.svg",
+      "width": 1600,
+      "height": 860
+    },
+    "og-cover": {
+      "src": "/media/og-cover.svg",
+      "width": 1200,
+      "height": 630
+    },
+    "connect-avatar": {
+      "src": "/media/connect-avatar.svg",
+      "width": 320,
+      "height": 320
+    },
+    "hero-echo": {
+      "src": "/media/hero-echo.svg",
+      "width": 900,
+      "height": 1100
+    },
+    "ref-sheet": {
+      "src": "/media/ref-sheet.svg",
+      "width": 1360,
+      "height": 587
+    },
+    "ref-sheet-thumb": {
+      "src": "/media/ref-sheet-thumb.svg",
+      "width": 1000,
+      "height": 432
+    },
+    "avatar-l2d": {
+      "src": "/media/avatar-l2d.svg",
+      "width": 512,
+      "height": 512
+    },
+    "cloud-star": {
+      "src": "/media/cloud-star.svg",
+      "width": 900,
+      "height": 900
+    },
+    "echo-cover": {
+      "src": "/media/echo-cover.svg",
+      "width": 1000,
+      "height": 1000
+    },
+    "art-sample-02": {
+      "src": "/media/art-sample-02.svg",
+      "width": 720,
+      "height": 1000
+    },
+    "art-sample-02-full": {
+      "src": "/media/art-sample-02-full.svg",
+      "width": 900,
+      "height": 1250
+    },
+    "art-mijiu": {
+      "src": "/media/art-mijiu.svg",
+      "width": 1000,
+      "height": 600
+    },
+    "art-mijiu-full": {
+      "src": "/media/art-mijiu-full.svg",
+      "width": 1280,
+      "height": 768
+    },
+    "art-summer": {
+      "src": "/media/art-summer.svg",
+      "width": 1000,
+      "height": 840
+    },
+    "art-summer-full": {
+      "src": "/media/art-summer-full.svg",
+      "width": 1200,
+      "height": 1008
+    },
+    "fursuit-harbor": {
+      "src": "/media/fursuit-harbor.svg",
+      "width": 1200,
+      "height": 800
+    },
+    "fursuit-harbor-full": {
+      "src": "/media/fursuit-harbor-full.svg",
+      "width": 1600,
+      "height": 1067
+    },
+    "fursuit-wave": {
+      "src": "/media/fursuit-wave.svg",
+      "width": 800,
+      "height": 1200
+    },
+    "fursuit-wave-full": {
+      "src": "/media/fursuit-wave-full.svg",
+      "width": 1067,
+      "height": 1600
+    },
+    "fursuit-flower": {
+      "src": "/media/fursuit-flower.svg",
+      "width": 800,
+      "height": 1200
+    },
+    "fursuit-flower-full": {
+      "src": "/media/fursuit-flower-full.svg",
+      "width": 1067,
+      "height": 1600
+    },
+    "fursuit-peek": {
+      "src": "/media/fursuit-peek.svg",
+      "width": 800,
+      "height": 1200
+    },
+    "fursuit-peek-full": {
+      "src": "/media/fursuit-peek-full.svg",
+      "width": 1067,
+      "height": 1600
+    },
+    "fursuit-cafe-window": {
+      "src": "/media/fursuit-cafe-window.svg",
+      "width": 1200,
+      "height": 800
+    },
+    "fursuit-cafe-window-full": {
+      "src": "/media/fursuit-cafe-window-full.svg",
+      "width": 1600,
+      "height": 1067
+    },
+    "fursuit-cafe-table": {
+      "src": "/media/fursuit-cafe-table.svg",
+      "width": 1200,
+      "height": 800
+    },
+    "fursuit-cafe-table-full": {
+      "src": "/media/fursuit-cafe-table-full.svg",
+      "width": 1600,
+      "height": 1067
+    },
+    "fursuit-cafe-cup": {
+      "src": "/media/fursuit-cafe-cup.svg",
+      "width": 800,
+      "height": 1200
+    },
+    "fursuit-cafe-cup-full": {
+      "src": "/media/fursuit-cafe-cup-full.svg",
+      "width": 1067,
+      "height": 1600
+    },
+    "milestone-2022": {
+      "src": "/media/milestone-2022.svg",
+      "width": 960,
+      "height": 720
+    },
+    "milestone-2022-full": {
+      "src": "/media/milestone-2022-full.svg",
+      "width": 1200,
+      "height": 900
+    },
+    "milestone-2023": {
+      "src": "/media/milestone-2023.svg",
+      "width": 960,
+      "height": 720
+    },
+    "milestone-2023-full": {
+      "src": "/media/milestone-2023-full.svg",
+      "width": 1200,
+      "height": 900
+    },
+    "milestone-2024": {
+      "src": "/media/milestone-2024.svg",
+      "width": 960,
+      "height": 720
+    },
+    "milestone-2024-full": {
+      "src": "/media/milestone-2024-full.svg",
+      "width": 1200,
+      "height": 900
+    },
+    "milestone-2025": {
+      "src": "/media/milestone-2025.svg",
+      "width": 960,
+      "height": 720
+    },
+    "milestone-2025-full": {
+      "src": "/media/milestone-2025-full.svg",
+      "width": 1200,
+      "height": 900
+    },
+    "milestone-2026": {
+      "src": "/media/milestone-2026.svg",
+      "width": 960,
+      "height": 720
+    },
+    "milestone-2026-full": {
+      "src": "/media/milestone-2026-full.svg",
+      "width": 1200,
+      "height": 900
+    },
+    "video-lixiang": {
+      "src": "/media/video-lixiang.svg",
+      "width": 1100,
+      "height": 688
+    },
+    "pass-26ss": {
+      "src": "/media/pass-26ss.svg",
+      "width": 480,
+      "height": 960
+    },
+    "nfc-front": {
+      "src": "/media/nfc-front.svg",
+      "width": 1000,
+      "height": 628
+    },
+    "card-26-1": {
+      "src": "/media/card-26-1.svg",
+      "width": 560,
+      "height": 960
+    },
+    "article-demo-landscape": {
+      "src": "/media/article-demo-landscape.svg",
+      "width": 1200,
+      "height": 675
+    },
+    "article-demo-portrait": {
+      "src": "/media/article-demo-portrait.svg",
+      "width": 800,
+      "height": 1067
+    },
+    "comm-01": {
+      "src": "/media/comm-01.svg",
+      "width": 1200,
+      "height": 800
+    },
+    "comm-01-full": {
+      "src": "/media/comm-01-full.svg",
+      "width": 1600,
+      "height": 1067
+    },
+    "comm-02": {
+      "src": "/media/comm-02.svg",
+      "width": 1200,
+      "height": 800
+    },
+    "comm-02-full": {
+      "src": "/media/comm-02-full.svg",
+      "width": 1600,
+      "height": 1067
+    },
+    "comm-03": {
+      "src": "/media/comm-03.svg",
+      "width": 1200,
+      "height": 800
+    },
+    "comm-03-full": {
+      "src": "/media/comm-03-full.svg",
+      "width": 1600,
+      "height": 1067
+    },
+    "comm-04": {
+      "src": "/media/comm-04.svg",
+      "width": 1200,
+      "height": 800
+    },
+    "comm-04-full": {
+      "src": "/media/comm-04-full.svg",
+      "width": 1600,
+      "height": 1067
+    },
+    "comm-05": {
+      "src": "/media/comm-05.svg",
+      "width": 1200,
+      "height": 800
+    },
+    "comm-05-full": {
+      "src": "/media/comm-05-full.svg",
+      "width": 1600,
+      "height": 1067
+    },
+    "comm-06": {
+      "src": "/media/comm-06.svg",
+      "width": 1200,
+      "height": 800
+    },
+    "comm-06-full": {
+      "src": "/media/comm-06-full.svg",
+      "width": 1600,
+      "height": 1067
+    },
+    "comm-07": {
+      "src": "/media/comm-07.svg",
+      "width": 1200,
+      "height": 800
+    },
+    "comm-07-full": {
+      "src": "/media/comm-07-full.svg",
+      "width": 1600,
+      "height": 1067
+    },
+    "comm-08": {
+      "src": "/media/comm-08.svg",
+      "width": 1200,
+      "height": 800
+    },
+    "comm-08-full": {
+      "src": "/media/comm-08-full.svg",
+      "width": 1600,
+      "height": 1067
+    },
+    "comm-09": {
+      "src": "/media/comm-09.svg",
+      "width": 800,
+      "height": 1200
+    },
+    "comm-09-full": {
+      "src": "/media/comm-09-full.svg",
+      "width": 1067,
+      "height": 1600
+    },
+    "comm-10": {
+      "src": "/media/comm-10.svg",
+      "width": 800,
+      "height": 1200
+    },
+    "comm-10-full": {
+      "src": "/media/comm-10-full.svg",
+      "width": 1067,
+      "height": 1600
+    }
+  },
+  "stickers": [
+    {
+      "id": "sticker-wave",
+      "label": "Wave",
+      "src": "/media/stickers/sticker-wave.svg"
+    },
+    {
+      "id": "sticker-spark",
+      "label": "Spark",
+      "src": "/media/stickers/sticker-spark.svg"
+    },
+    {
+      "id": "sticker-cloud",
+      "label": "Cloud",
+      "src": "/media/stickers/sticker-cloud.svg"
+    },
+    {
+      "id": "sticker-star",
+      "label": "Star",
+      "src": "/media/stickers/sticker-star.svg"
+    }
+  ],
+  "audio": null,
+  "heroIntro": null,
+  "heroVideo": null
+}
