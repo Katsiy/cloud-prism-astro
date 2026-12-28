@@ -1,5 +1,7 @@
 # Cloud Prism Astro
 
+![Cloud Prism Astro Preview](./docs/poster.png)
+
 A serene, dual-theme personal website template built with **Astro 5 + React 19 + TypeScript 5.8 + Cloudflare Pages & D1**.  
 一套基于 **Astro 5 + React 19 + TypeScript 5.8 + Cloudflare Pages & D1** 的双主题棱镜浮云个人站开源模板。
 
