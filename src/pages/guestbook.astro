@@ -9,15 +9,15 @@ import { SITE, GUESTBOOK_CONFIG } from '../data/site';
 
 <BaseLayout
   title={`留言板 · ${SITE.siteName}`}
+  titleKey="title.guestbook"
   description="留个脚印、打个招呼或申请交换友链。"
 >
   <CursorHalo />
   <Header solid={true} />
 
-  <main id="main" class="subpage-main">
+  <main id="main" class="subpage-main guestbook-main">
     <section class="page-hero" aria-labelledby="gb-page-title">
-      <div class="container page-hero-inner">
-        <p class="page-hero-eyebrow" data-i18n="guestbookPage.eyebrow">Message Board</p>
+      <div class="container container-editorial page-hero-inner">
         <h1 class="page-hero-title" id="gb-page-title" data-i18n="guestbookPage.title">留言板</h1>
         <p class="page-hero-desc" data-i18n="guestbookPage.desc">
           路过留句话，或者聊一聊、交换友链。
@@ -25,7 +25,7 @@ import { SITE, GUESTBOOK_CONFIG } from '../data/site';
       </div>
     </section>
 
-    <section class="container subpage-body">
+    <section class="container container-editorial subpage-body">
       <GuestbookBoard
         client:load
         storageKey={GUESTBOOK_CONFIG.storageKey}
@@ -39,6 +39,10 @@ import { SITE, GUESTBOOK_CONFIG } from '../data/site';
 </BaseLayout>
 
 <style is:global>
+  .guestbook-main {
+    min-height: calc(100dvh - 180px);
+  }
+
   .subpage-body {
     padding-bottom: clamp(64px, 8vw, 108px);
   }
@@ -46,52 +50,56 @@ import { SITE, GUESTBOOK_CONFIG } from '../data/site';
   .guestbook-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-    gap: clamp(24px, 3.5vw, 40px);
+    gap: clamp(24px, 3.4vw, 38px);
     align-items: start;
   }
 
   .guestbook-form-card,
   .guestbook-card {
     border-radius: var(--radius-lg);
-    border: 1px solid var(--border-subtle);
-    background: var(--bg-surface);
-    box-shadow: var(--shadow-soft), inset 0 1px 0 var(--rim-highlight);
+    border: 1px solid var(--glass-border);
+    background-color: var(--bg-surface);
   }
 
   .guestbook-form-card {
-    padding: clamp(24px, 3.2vw, 34px);
+    padding: clamp(22px, 3vw, 30px);
+  }
+
+  .guestbook-list-wrap {
+    padding-top: 2px;
   }
 
   .guestbook-card-head,
   .guestbook-list-head {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: baseline;
     justify-content: space-between;
     gap: 8px 16px;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
   }
 
   .guestbook-card-head h2,
   .guestbook-list-head h2 {
     margin: 0;
     font-family: var(--font-display);
-    font-size: clamp(1.35rem, 2vw, 1.75rem);
+    font-size: clamp(1.3rem, 2vw, 1.65rem);
+    line-height: 1.25;
     color: var(--text-primary);
   }
 
   .guestbook-badge {
-    padding: 3px 12px;
-    border-radius: 999px;
+    padding: 3px 10px;
+    border-radius: var(--radius-sm);
     border: 1px solid var(--border-subtle);
     background: var(--accent-gold-soft);
     color: var(--accent-gold);
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     font-weight: 600;
   }
 
   .guestbook-hint {
-    margin: 0 0 22px;
+    margin: 0 0 20px;
     font-size: var(--text-sm);
     color: var(--text-secondary);
     line-height: 1.65;
@@ -126,25 +134,26 @@ import { SITE, GUESTBOOK_CONFIG } from '../data/site';
   .guestbook-label-line em {
     font-style: normal;
     font-weight: 500;
+    font-variant-numeric: tabular-nums;
     color: var(--text-muted);
   }
 
   .guestbook-field input,
   .guestbook-field textarea {
     width: 100%;
-    padding: 11px 14px;
-    border-radius: var(--radius-sm);
+    padding: 10px 13px;
+    border-radius: var(--radius-md);
     border: 1px solid var(--border-strong);
     background: var(--bg-surface-solid);
     color: var(--text-primary);
     font: inherit;
     font-weight: 400;
-    transition: border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+    transition: border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
   }
 
   .guestbook-field textarea {
-    resize: vertical;
-    min-height: 116px;
+    resize: none;
+    min-height: 118px;
   }
 
   .guestbook-field input:focus,
@@ -154,10 +163,47 @@ import { SITE, GUESTBOOK_CONFIG } from '../data/site';
     box-shadow: 0 0 0 3px var(--accent-azure-soft);
   }
 
+  /* Dedicated 8px mood selector chips (no underline filter-pill clash) */
   .guestbook-moods {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+  }
+
+  .gb-mood-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0 13px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-inner-glass);
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+    font-weight: 500;
+    transition:
+      background-color 160ms var(--ease-out),
+      border-color 160ms var(--ease-out),
+      color 160ms var(--ease-out);
+  }
+
+  @media (max-width: 768px) {
+    .gb-mood-chip {
+      min-height: 44px;
+    }
+  }
+
+  .gb-mood-chip:hover {
+    border-color: var(--accent-azure);
+    color: var(--text-primary);
+  }
+
+  .gb-mood-chip.is-active {
+    border-color: var(--accent-azure);
+    background: var(--accent-azure-soft);
+    color: var(--accent-azure);
+    font-weight: 600;
   }
 
   .guestbook-feedback {
@@ -209,8 +255,8 @@ import { SITE, GUESTBOOK_CONFIG } from '../data/site';
   }
 
   .guestbook-item {
-    padding: 20px 22px;
-    border-radius: var(--radius-md);
+    padding: 18px 20px;
+    border-radius: var(--radius-lg);
   }
 
   .guestbook-item-head {
@@ -238,11 +284,11 @@ import { SITE, GUESTBOOK_CONFIG } from '../data/site';
   }
 
   .guestbook-mood-tag {
-    padding: 2px 10px;
-    border-radius: 999px;
+    padding: 2px 8px;
+    border-radius: var(--radius-sm);
     background: var(--accent-azure-soft);
     color: var(--accent-azure);
-    font-size: 0.76rem;
+    font-size: 0.74rem;
     font-weight: 600;
   }
 
@@ -252,20 +298,6 @@ import { SITE, GUESTBOOK_CONFIG } from '../data/site';
     gap: 12px;
     font-size: 0.8rem;
     color: var(--text-muted);
-  }
-
-  .guestbook-delete {
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--text-muted);
-    font-size: 0.8rem;
-    text-decoration: underline;
-    text-underline-offset: 2px;
-  }
-
-  .guestbook-delete:hover {
-    color: var(--accent-crimson);
   }
 
   .guestbook-content {
@@ -294,21 +326,28 @@ import { SITE, GUESTBOOK_CONFIG } from '../data/site';
     gap: 12px;
   }
 
-  .guestbook-admin-toggle,
   .guestbook-mini-btn,
   .guestbook-retry-btn {
-    min-height: 30px;
+    min-height: 36px;
+    min-width: 44px;
     padding: 0 12px;
-    border-radius: 999px;
-    border: 1px solid var(--border-subtle);
-    background: var(--bg-surface);
-    color: var(--text-muted);
-    font-size: 0.78rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface-solid);
+    color: var(--text-primary);
+    font-size: 0.8rem;
     font-weight: 500;
     transition: border-color 160ms var(--ease-out), color 160ms var(--ease-out), background-color 160ms var(--ease-out);
   }
 
-  .guestbook-admin-toggle:hover,
+  @media (max-width: 768px) {
+    .guestbook-mini-btn,
+    .guestbook-retry-btn,
+    .guestbook-action-btn {
+      min-height: 44px;
+    }
+  }
+
   .guestbook-mini-btn:hover,
   .guestbook-retry-btn:hover {
     border-color: var(--accent-azure);
@@ -323,9 +362,9 @@ import { SITE, GUESTBOOK_CONFIG } from '../data/site';
   .guestbook-reply {
     margin-top: 14px;
     padding: 12px 14px;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-md);
     border-left: 2px solid var(--accent-azure);
-    background: var(--bg-subtle);
+    background: var(--bg-inner-glass);
   }
 
   .guestbook-reply-label {
@@ -343,12 +382,31 @@ import { SITE, GUESTBOOK_CONFIG } from '../data/site';
     white-space: pre-wrap;
   }
 
+  /* Centered Viewport Moderation Modal (fixes offscreen y=903px render) */
+  .gb-admin-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 110;
+    display: grid;
+    place-items: center;
+    padding: clamp(14px, 3vw, 28px);
+    background: rgba(8, 13, 24, 0.62);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
   .guestbook-admin-panel {
-    padding: clamp(22px, 3vw, 32px);
+    width: min(760px, 100%);
+    max-height: min(84dvh, 780px);
+    overflow-y: auto;
+    padding: clamp(20px, 3vw, 28px);
+    background: var(--bg-surface-solid);
+    box-shadow: var(--shadow-lift);
   }
 
   .guestbook-admin-head-actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
   }
 
@@ -362,9 +420,9 @@ import { SITE, GUESTBOOK_CONFIG } from '../data/site';
   .guestbook-admin-login input,
   .guestbook-admin-reply-row input {
     flex: 1 1 240px;
-    min-height: 40px;
-    padding: 8px 14px;
-    border-radius: var(--radius-sm);
+    min-height: 42px;
+    padding: 8px 13px;
+    border-radius: var(--radius-md);
     border: 1px solid var(--border-strong);
     background: var(--bg-surface-solid);
     color: var(--text-primary);
@@ -374,7 +432,7 @@ import { SITE, GUESTBOOK_CONFIG } from '../data/site';
 
   .guestbook-admin-body {
     display: grid;
-    gap: 18px;
+    gap: 16px;
   }
 
   .guestbook-admin-empty {
@@ -384,10 +442,10 @@ import { SITE, GUESTBOOK_CONFIG } from '../data/site';
   }
 
   .guestbook-admin-item {
-    padding: 18px 20px;
+    padding: 16px 18px;
     border-radius: var(--radius-md);
     border: 1px solid var(--border-subtle);
-    background: var(--bg-subtle);
+    background: var(--bg-inner-glass);
     display: grid;
     gap: 10px;
   }
@@ -405,8 +463,9 @@ import { SITE, GUESTBOOK_CONFIG } from '../data/site';
   }
 
   .guestbook-status-pill {
-    padding: 2px 10px;
-    border-radius: 999px;
+    padding: 2px 8px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
     font-size: 0.74rem;
     font-weight: 600;
   }
@@ -417,8 +476,12 @@ import { SITE, GUESTBOOK_CONFIG } from '../data/site';
   }
 
   .guestbook-status-pill.is-approved {
-    background: rgba(52, 199, 138, 0.16);
-    color: #1f9d6c;
+    background: rgba(31, 157, 108, 0.16);
+    color: #158056;
+  }
+
+  html[data-theme='night'] .guestbook-status-pill.is-approved {
+    color: #5ee3ad;
   }
 
   .guestbook-admin-reply-row {
@@ -436,9 +499,9 @@ import { SITE, GUESTBOOK_CONFIG } from '../data/site';
   }
 
   .guestbook-action-btn {
-    min-height: 36px;
+    min-height: 38px;
     padding: 0 14px;
-    border-radius: 999px;
+    border-radius: var(--radius-sm);
     border: 1px solid var(--border-strong);
     background: var(--bg-surface-solid);
     color: var(--text-primary);
@@ -454,8 +517,12 @@ import { SITE, GUESTBOOK_CONFIG } from '../data/site';
 
   .guestbook-action-btn.is-approve {
     border-color: transparent;
-    background: linear-gradient(135deg, #1d6ec4 0%, #3b7cc4 60%, #c98c1c 100%);
+    background: var(--accent-azure);
     color: #ffffff;
+  }
+
+  html[data-theme='night'] .guestbook-action-btn.is-approve {
+    color: #071120;
   }
 
   .guestbook-action-btn.is-danger:hover {

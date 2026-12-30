@@ -5,26 +5,48 @@ const latestArticles = ARTICLES.slice(0, 2);
 ---
 
 <section id="articles" class="section articles-preview-section" aria-labelledby="articles-preview-title">
-  <div class="container">
+  <div class="container container-editorial">
     <header class="section-head reveal">
       <div class="section-heading-group">
-        <h2 id="articles-preview-title" data-i18n="articles.title">云端随笔</h2>
-        <span class="section-en" data-i18n="articles.sub" aria-hidden="true">Cloud Journal</span>
+        <h2 id="articles-preview-title" data-i18n="articles.title">最近写的</h2>
       </div>
-      <p data-i18n="articles.desc">长一点的碎碎念、兽聚游记与建站记录。</p>
-      <a class="section-more-link" href="/articles" data-i18n="articles.more">查看全部文章 →</a>
+      <a class="section-more-link" href="/articles" data-i18n="articles.more">全部文章 →</a>
     </header>
 
-    <div class="articles-preview-grid">
+    <div class="articles-surface prose-surface reveal">
       {
         latestArticles.map((article, idx) => (
           <a
-            class="article-preview-card reveal"
-            style={`--reveal-delay: ${idx * 80}ms;`}
+            class="article-row reveal"
+            style={`--reveal-delay: ${idx * 60}ms;`}
             href={`/articles/${article.slug}`}
           >
+            <div class="article-row-copy">
+              <div class="article-row-meta">
+                <time class="tabular">{article.date}</time>
+                <span class="meta-sep" aria-hidden="true">/</span>
+                <span class="article-row-cat">
+                  <span class="i18n-zh">{article.categoryLabel}</span>
+                  <span class="i18n-en">{article.categoryLabelEn || article.categoryLabel}</span>
+                </span>
+                {article.badge && (
+                  <span class="article-row-badge">
+                    <span class="i18n-zh">{article.badge}</span>
+                    <span class="i18n-en">{article.badgeEn || article.badge}</span>
+                  </span>
+                )}
+              </div>
+              <h3>
+                <span class="i18n-zh">{article.title}</span>
+                <span class="i18n-en">{article.titleEn || article.title}</span>
+              </h3>
+              <p>
+                <span class="i18n-zh">{article.summary}</span>
+                <span class="i18n-en">{article.summaryEn || article.summary}</span>
+              </p>
+            </div>
             {article.cover && (
-              <div class={`article-preview-thumb ${article.coverLayout === 'portrait' ? 'is-portrait' : ''}`}>
+              <div class="article-row-thumb">
                 <img
                   src={article.cover}
                   alt={article.title}
@@ -33,15 +55,6 @@ const latestArticles = ARTICLES.slice(0, 2);
                 />
               </div>
             )}
-            <div class="article-preview-body">
-              <div class="article-preview-meta">
-                <span class="article-cat">{article.categoryLabel}</span>
-                <time class="tabular">{article.date}</time>
-              </div>
-              <h3>{article.title}</h3>
-              <p>{article.summary}</p>
-              <span class="article-read-more" data-i18n="articles.readMore">阅读全文 →</span>
-            </div>
           </a>
         ))
       }
@@ -50,95 +63,75 @@ const latestArticles = ARTICLES.slice(0, 2);
 </section>
 
 <style>
-  .articles-preview-grid {
+  .articles-surface {
+    padding: clamp(8px, 1.6vw, 18px) clamp(18px, 2.8vw, 32px);
+  }
+
+  .article-row {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(18px, 2.5vw, 28px);
+    grid-template-columns: minmax(0, 1fr) 176px;
+    gap: clamp(16px, 2.4vw, 30px);
+    align-items: center;
+    padding-block: clamp(18px, 2.4vw, 26px);
+    border-bottom: 1px solid var(--border-subtle);
+    transition: opacity 180ms var(--ease-out);
   }
 
-  .article-preview-card {
-    display: grid;
-    grid-template-columns: 168px minmax(0, 1fr);
-    gap: 18px;
-    padding: 16px;
-    border-radius: var(--radius-md);
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    box-shadow: var(--shadow-soft), inset 0 1px 0 var(--rim-highlight);
-    align-items: stretch;
-    transition: transform 220ms var(--ease-out), border-color 220ms var(--ease-out), box-shadow 220ms var(--ease-out);
+  .article-row:last-child {
+    border-bottom: 0;
   }
 
-  .article-preview-card:hover {
-    transform: translateY(-4px);
-    border-color: var(--accent-azure-bright);
-    box-shadow: var(--shadow-lift);
-  }
-
-  .article-preview-thumb {
-    border-radius: var(--radius-sm);
-    overflow: hidden;
-    background: var(--bg-surface-solid);
-    aspect-ratio: 4 / 3;
-    align-self: center;
-  }
-
-  .article-preview-thumb.is-portrait {
-    aspect-ratio: 3 / 4;
-    max-height: 188px;
-  }
-
-  .article-preview-thumb img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 360ms var(--ease-out);
-  }
-
-  .article-preview-card:hover .article-preview-thumb img {
-    transform: scale(1.04);
-  }
-
-  .article-preview-body {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+  .article-row-copy {
     min-width: 0;
   }
 
-  .article-preview-meta {
+  .article-row-meta {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
-    font-size: 0.78rem;
+    gap: 6px 8px;
+    margin-bottom: 8px;
+    font-size: var(--text-xs);
     color: var(--text-muted);
   }
 
-  .article-cat {
-    padding: 2px 9px;
-    border-radius: 999px;
-    background: var(--accent-azure-soft);
+  .meta-sep {
+    opacity: 0.45;
+  }
+
+  .article-row-cat {
     color: var(--accent-azure);
     font-weight: 600;
   }
 
-  .article-preview-body h3 {
-    margin: 0;
+  .article-row-badge {
+    padding: 2px 8px;
+    border-radius: var(--radius-sm);
+    border: 1px solid color-mix(in srgb, var(--accent-gold-bright) 34%, transparent);
+    background: var(--accent-gold-soft);
+    color: var(--accent-gold);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .article-row-copy h3 {
+    margin: 0 0 8px;
     font-family: var(--font-display);
-    font-size: clamp(1.02rem, 1.4vw, 1.18rem);
+    font-size: clamp(1.1rem, 1.5vw, 1.3rem);
     font-weight: 700;
     line-height: 1.38;
     color: var(--text-primary);
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    transition: color 180ms var(--ease-out);
   }
 
-  .article-preview-body p {
+  .article-row:hover .article-row-copy h3 {
+    color: var(--accent-azure);
+  }
+
+  .article-row-copy p {
     margin: 0;
     font-size: var(--text-sm);
-    line-height: 1.65;
+    line-height: 1.68;
     color: var(--text-secondary);
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -146,28 +139,55 @@ const latestArticles = ARTICLES.slice(0, 2);
     overflow: hidden;
   }
 
-  .article-read-more {
-    margin-top: auto;
-    padding-top: 4px;
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: var(--accent-azure);
+  .article-row-thumb {
+    width: 176px;
+    aspect-ratio: 16 / 10;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface-solid);
   }
 
-  @media (max-width: 900px) {
-    .articles-preview-grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
+  .article-row-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 24%;
+    transition: transform 320ms var(--ease-out);
   }
 
-  @media (max-width: 540px) {
-    .article-preview-card {
-      grid-template-columns: 112px minmax(0, 1fr);
-      gap: 12px;
-      padding: 12px;
+  .article-row:hover .article-row-thumb img {
+    transform: scale(1.04);
+  }
+
+  .i18n-en {
+    display: none;
+  }
+
+  :global(html[data-lang='en']) .i18n-zh {
+    display: none;
+  }
+
+  :global(html[data-lang='en']) .i18n-en {
+    display: inline;
+  }
+
+  @media (max-width: 600px) {
+    .articles-surface {
+      padding: 6px 14px;
     }
 
-    .article-preview-body p {
+    .article-row {
+      grid-template-columns: minmax(0, 1fr) 104px;
+      gap: 14px;
+    }
+
+    .article-row-thumb {
+      width: 104px;
+      aspect-ratio: 4 / 3;
+    }
+
+    .article-row-copy p {
       display: none;
     }
   }

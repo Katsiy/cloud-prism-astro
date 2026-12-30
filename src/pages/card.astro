@@ -5,7 +5,7 @@ import Header from '../components/Header.astro';
 import ConnectFooter from '../components/ConnectFooter.astro';
 import CopyFieldButton from '../components/CopyFieldButton';
 import { SITE } from '../data/site';
-import { PROFILE_CARD } from '../data/card';
+import { PROFILE_CARD, DEVICE_LEGEND_SYMBOLS } from '../data/card';
 
 // Perfectly balanced 3-column gear catalog (5 / 6 / 6 entries — zero awkward vertical gaps)
 const gearColumns = [
@@ -17,6 +17,7 @@ const gearColumns = [
 
 <BaseLayout
   title={`名片 · ${SITE.siteName}`}
+  titleKey="title.card"
   description="A customizable personal profile card with bio, quotes, social links, gear icons, skills, and interest bars."
 >
   <CursorHalo />
@@ -25,7 +26,6 @@ const gearColumns = [
   <main id="main" class="subpage-main">
     <section class="page-hero" aria-labelledby="card-page-title">
       <div class="container page-hero-inner">
-        <p class="page-hero-eyebrow" data-i18n="card.eyebrow">Profile Card</p>
         <h1 class="page-hero-title" id="card-page-title" data-i18n="card.title">名片</h1>
       </div>
     </section>
@@ -44,7 +44,16 @@ const gearColumns = [
                 height={PROFILE_CARD.avatar.height}
                 decoding="async"
               />
-              <span class="avatar-blossom" aria-hidden="true">✦</span>
+              <span class="avatar-blossom" aria-hidden="true">
+                <svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14">
+                  <circle cx="10" cy="5.2" r="2.6" />
+                  <circle cx="14.5" cy="8.5" r="2.6" />
+                  <circle cx="12.8" cy="13.8" r="2.6" />
+                  <circle cx="7.2" cy="13.8" r="2.6" />
+                  <circle cx="5.5" cy="8.5" r="2.6" />
+                  <circle cx="10" cy="10" r="1.6" fill="var(--bg-surface-solid)" />
+                </svg>
+              </span>
             </div>
 
             <div class="hero-copy">
@@ -57,8 +66,8 @@ const gearColumns = [
               <p class="hero-bio" data-i18n="card.bio">{PROFILE_CARD.bio}</p>
 
               <div class="hero-actions">
-                <a class="hero-btn is-primary" href="/guestbook" data-i18n="card.toGuestbook">去留言板打招呼</a>
-                <a class="hero-btn" href="/#persona" data-i18n="card.toPersona">看角色设定与色卡</a>
+                <a class="btn-primary" href="/guestbook" data-i18n="card.toGuestbook">去留言板打招呼</a>
+                <a class="hero-btn" href="/#persona" data-i18n="card.toPersona">看角色设定</a>
               </div>
             </div>
           </div>
@@ -102,18 +111,29 @@ const gearColumns = [
                     target={item.href.startsWith('mailto:') ? undefined : '_blank'}
                     rel={item.href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
                   >
-                    <span class="dock-label">{item.label}</span>
+                    <span class="dock-label">
+                      <span class="lang-zh">{item.label}</span>
+                      <span class="lang-en">{item.labelEn ?? item.label}</span>
+                    </span>
                     <span class="dock-val tabular">{item.value}</span>
                   </a>
                 ) : (
                   <div class="dock-link">
-                    <span class="dock-label">{item.label}</span>
+                    <span class="dock-label">
+                      <span class="lang-zh">{item.label}</span>
+                      <span class="lang-en">{item.labelEn ?? item.label}</span>
+                    </span>
                     <span class="dock-val tabular">{item.value}</span>
                   </div>
                 )}
 
                 {item.copyValue ? (
-                  <CopyFieldButton client:visible text={item.copyValue} label="复制" copiedLabel="已复制 ✓" />
+                  <CopyFieldButton
+                    client:visible
+                    value={item.copyValue}
+                    labelKey="common.copy"
+                    copiedLabelKey="common.copiedCheck"
+                  />
                 ) : (
                   item.href && (
                     <a
@@ -133,40 +153,16 @@ const gearColumns = [
         </div>
       </section>
 
-      <!-- 2. Twin Floating Quote Bookmarks (Azure & Gold Plum Blossoms) -->
-      <section class="quotes-duo reveal" aria-label="喜欢的话">
-        {
-          PROFILE_CARD.quotes.map((q) => (
-            <blockquote class={`quote-bookmark is-${q.accent}`}>
-              <svg class={`quote-blossom is-${q.accent}`} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <circle cx="12" cy="5.8" r="3.2" />
-                <circle cx="17.9" cy="10.1" r="3.2" />
-                <circle cx="15.6" cy="17" r="3.2" />
-                <circle cx="8.4" cy="17" r="3.2" />
-                <circle cx="6.1" cy="10.1" r="3.2" />
-                <circle cx="12" cy="12" r="2.1" fill="var(--bg-surface-solid)" />
-              </svg>
-              <div class="quote-content">
-                <p class="quote-main">“{q.text}”</p>
-                {q.subtext && <p class="quote-sub">{q.subtext}</p>}
-                <cite>— {q.author}</cite>
-              </div>
-            </blockquote>
-          ))
-        }
-      </section>
-
-      <!-- 3. Persona Story & Befriending Notes (Balanced Asymmetric Spread) -->
+      <!-- 2. Persona Story & Befriending Notes (Balanced Asymmetric Spread) -->
       <section class="story-spread reveal" aria-label="设定趣闻与扩列须知">
         <article class="surface-card story-card">
           <div class="card-kicker">
             <h2 data-i18n="card.ocTitle">设定与趣闻</h2>
-            <span data-i18n="card.ocSub">Persona & Trivia</span>
           </div>
 
           <div class="species-row">
             <div class="species-main">
-              <span class="micro-label" data-i18n="card.speciesEyebrow">SPECIES · 原型</span>
+              <span class="micro-label" data-i18n="card.speciesEyebrow">原型</span>
               <div class="species-word" data-i18n="card.speciesName">{PROFILE_CARD.persona.species}</div>
               <p class="species-footnote" data-i18n="card.speciesFootnote">
                 {PROFILE_CARD.persona.speciesFootnote}
@@ -174,16 +170,16 @@ const gearColumns = [
             </div>
 
             <div class="fursuit-card">
-              <span class="micro-label" data-i18n="card.fursuitEyebrow">FURSUIT · 兽装</span>
+              <span class="micro-label" data-i18n="card.fursuitEyebrow">兽装</span>
               <strong data-i18n="card.fursuitTitle">{PROFILE_CARD.persona.fursuit.title}</strong>
               <span class="fursuit-maker" data-i18n="card.fursuitMaker">{PROFILE_CARD.persona.fursuit.maker}</span>
               <div class="fursuit-qq">
                 <span class="tabular">QQ {PROFILE_CARD.persona.fursuit.qq}</span>
                 <CopyFieldButton
                   client:visible
-                  text={PROFILE_CARD.persona.fursuit.qq}
-                  label="复制"
-                  copiedLabel="已复制 ✓"
+                  value={PROFILE_CARD.persona.fursuit.qq}
+                  labelKey="common.copy"
+                  copiedLabelKey="common.copiedCheck"
                 />
               </div>
             </div>
@@ -202,22 +198,48 @@ const gearColumns = [
         <aside class="surface-card notes-card" aria-labelledby="notes-title">
           <div class="card-kicker">
             <h2 id="notes-title" data-i18n="card.notesTitle">扩列须知</h2>
-            <span data-i18n="card.notesSub">Befriending</span>
           </div>
 
           <ul class="notes-list">
             {
               PROFILE_CARD.befriendingNotes.map((line, idx) => (
                 <li>
-                  <span class={`note-star ${idx % 2 === 0 ? 'is-azure' : 'is-gold'}`} aria-hidden="true">✦</span>
+                  <span class={`note-dot ${idx % 2 === 0 ? 'is-azure' : 'is-gold'}`} aria-hidden="true"></span>
                   <span data-i18n={`card.note${idx + 1}`}>{line}</span>
                 </li>
               ))
             }
           </ul>
-
-          <p class="notes-sign" data-i18n="card.notesFooter">平等分享 · 轻松聊天</p>
         </aside>
+      </section>
+
+      <!-- 3. Open Editorial Epigraph Ribbon (Borderless, non-card typographic interlude) -->
+      <section class="epigraph-ribbon reveal" aria-label="镜中留白 · 共鸣句">
+        {
+          PROFILE_CARD.quotes.map((q) => (
+            <blockquote class={`epigraph-entry is-${q.accent}`}>
+              <svg class={`quote-blossom is-${q.accent}`} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <circle cx="12" cy="5.8" r="3.2" />
+                <circle cx="17.9" cy="10.1" r="3.2" />
+                <circle cx="15.6" cy="17" r="3.2" />
+                <circle cx="8.4" cy="17" r="3.2" />
+                <circle cx="6.1" cy="10.1" r="3.2" />
+                <circle cx="12" cy="12" r="2.1" fill="var(--bg-canvas)" />
+              </svg>
+              <div class="quote-content">
+                <p class="quote-main">
+                  <span class="lang-zh">“{q.text}”</span>
+                  <span class="lang-en">“{q.textEn ?? q.text}”</span>
+                </p>
+                {q.subtext && <p class="quote-sub">{q.subtext}</p>}
+                <cite>
+                  <span class="lang-zh">— {q.author}</span>
+                  <span class="lang-en">— {q.authorEn ?? q.author}</span>
+                </cite>
+              </div>
+            </blockquote>
+          ))
+        }
       </section>
 
       <!-- 4. Gear & Film Catalog (Balanced 3-Column Artbook Grid) -->
@@ -225,7 +247,6 @@ const gearColumns = [
         <div class="card-kicker kicker-between">
           <div class="kicker-pair">
             <h2 id="gear-title" data-i18n="card.devicesTitle">常用设备</h2>
-            <span data-i18n="card.devicesSub">Gear & Film</span>
           </div>
           <div class="device-legend" aria-hidden="true">
             <span class="legend-item">
@@ -240,8 +261,8 @@ const gearColumns = [
               <span data-i18n="card.legendMain">主力</span>
             </span>
             <span class="legend-item">
-              <span class="device-mark-star">✦</span>
-              <span data-i18n="card.legendSub">非主力</span>
+              <span class="device-mark-secondary" aria-hidden="true">{DEVICE_LEGEND_SYMBOLS.secondary}</span>
+              <span data-i18n="card.legendSub">副机/备用</span>
             </span>
           </div>
         </div>
@@ -253,7 +274,10 @@ const gearColumns = [
                 {col.map((dev) => (
                   <div class="device-item">
                     <div class="device-head">
-                      <span class="device-cat">{dev.category}</span>
+                      <span class="device-cat">
+                        <span class="lang-zh">{dev.category}</span>
+                        <span class="lang-en">{dev.categoryEn ?? dev.category}</span>
+                      </span>
                       <div class="device-art" aria-hidden="true">
                         {dev.icon === 's5m2' && (
                           <svg viewBox="0 0 64 52" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
@@ -345,7 +369,7 @@ const gearColumns = [
                         <li class="device-entry">
                           <div class="device-entry-head">
                             {entry.main ? (
-                              <svg class="device-mark-blossom" viewBox="0 0 20 20" fill="currentColor" aria-label="主力设备">
+                              <svg class="device-mark-blossom" viewBox="0 0 20 20" fill="currentColor" data-i18n-aria="card.legendMainAria" aria-label="主力设备">
                                 <circle cx="10" cy="5.2" r="2.6" />
                                 <circle cx="14.5" cy="8.5" r="2.6" />
                                 <circle cx="12.8" cy="13.8" r="2.6" />
@@ -354,12 +378,18 @@ const gearColumns = [
                                 <circle cx="10" cy="10" r="1.6" fill="var(--bg-surface-solid)" />
                               </svg>
                             ) : (
-                              <span class="device-mark-star" aria-label="非主力设备">✦</span>
+                              <span class="device-mark-secondary" data-i18n-aria="card.legendSubAria" aria-label="副机或备用设备">{DEVICE_LEGEND_SYMBOLS.secondary}</span>
                             )}
-                            <strong class="device-entry-name">{entry.name}</strong>
+                            <strong class="device-entry-name">
+                              <span class="lang-zh">{entry.name}</span>
+                              <span class="lang-en">{entry.nameEn ?? entry.name}</span>
+                            </strong>
                           </div>
-                          {entry.notes.map((n) => (
-                            <small class="device-note">{n}</small>
+                          {entry.notes.map((n, noteIdx) => (
+                            <small class="device-note">
+                              <span class="lang-zh">{n}</span>
+                              <span class="lang-en">{entry.notesEn?.[noteIdx] ?? n}</span>
+                            </small>
                           ))}
                         </li>
                       ))}
@@ -377,7 +407,6 @@ const gearColumns = [
         <article class="surface-card">
           <div class="card-kicker">
             <h2 data-i18n="card.gamingTitle">常玩游戏</h2>
-            <span data-i18n="card.gamingSub">Gaming Library</span>
           </div>
           <div class="game-rows">
             {
@@ -385,7 +414,12 @@ const gearColumns = [
                 <div class="game-row">
                   <span class="game-genre" data-i18n={group.genreKey}>{group.genre}</span>
                   <div class="game-pills">
-                    {group.games.map((g) => <span class="game-pill">{g}</span>)}
+                    {group.games.map((g, gIdx) => (
+                      <span class="game-pill">
+                        <span class="lang-zh">{g}</span>
+                        <span class="lang-en">{group.gamesEn?.[gIdx] ?? g}</span>
+                      </span>
+                    ))}
                   </div>
                 </div>
               ))
@@ -396,14 +430,16 @@ const gearColumns = [
         <article class="surface-card">
           <div class="card-kicker">
             <h2 data-i18n="card.skillsTitle">能力树</h2>
-            <span data-i18n="card.skillsSub">Capabilities</span>
           </div>
           <ul class="skill-table">
             {
               PROFILE_CARD.skills.map((s) => (
                 <li class={`skill-row is-${s.level}`}>
-                  <span>{s.name}</span>
-                  <span class="skill-badge">{s.levelLabel}</span>
+                  <span>
+                    <span class="lang-zh">{s.name}</span>
+                    <span class="lang-en">{s.nameEn ?? s.name}</span>
+                  </span>
+                  <span class="skill-badge" data-i18n={s.levelKey}>{s.levelLabel}</span>
                 </li>
               ))
             }
@@ -413,7 +449,6 @@ const gearColumns = [
         <article class="surface-card interest-panel reveal">
           <div class="card-kicker">
             <h2 data-i18n="card.hobbiesTitle">兴趣浓度</h2>
-            <span data-i18n="card.hobbiesSub">Interest Meter</span>
           </div>
 
           <div class="meter-list">
@@ -421,8 +456,10 @@ const gearColumns = [
               PROFILE_CARD.interests.bars.map((bar, idx) => (
                 <div class="meter-row" style={`--bar-delay: ${idx * 70}ms;`}>
                   <div class="meter-head">
-                    <span class="meter-name">{bar.name}</span>
-                    {bar.label && <span class={`meter-val is-${bar.tone} tabular`}>{bar.label}</span>}
+                    <span class="meter-name">
+                      <span class="lang-zh">{bar.name}</span>
+                      <span class="lang-en">{bar.nameEn ?? bar.name}</span>
+                    </span>
                   </div>
                   <div
                     class="meter-track"
@@ -455,74 +492,75 @@ const gearColumns = [
   .card-canvas {
     display: grid;
     gap: clamp(20px, 2.8vw, 28px);
+    padding-bottom: clamp(48px, 7vw, 88px);
   }
 
-  /* Unified Copy Button */
+  .lang-en {
+    display: none;
+  }
+
+  :global(html[data-lang='en']) .lang-zh {
+    display: none;
+  }
+
+  :global(html[data-lang='en']) .lang-en {
+    display: inline;
+  }
+
+  /* Unified Copy Button (crisp 6px radius + 44px touch target on mobile) */
   .card-canvas :global(.copy-field-btn) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 26px;
+    min-height: 30px;
+    min-width: 44px;
     padding: 0 10px;
-    border-radius: 7px;
-    border: 1px solid rgba(108, 192, 245, 0.32);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
     background: var(--accent-azure-soft);
-    color: var(--accent-azure-bright);
+    color: var(--accent-azure);
     font-family: var(--font-sans);
-    font-size: 0.74rem;
+    font-size: 0.76rem;
     font-weight: 600;
     flex-shrink: 0;
-    transition: transform 180ms var(--ease-out), background-color 180ms var(--ease-out), border-color 180ms var(--ease-out);
+    transition: transform 160ms var(--ease-out), background-color 160ms var(--ease-out), border-color 160ms var(--ease-out);
   }
 
-  :global(html[data-theme='day']) .card-canvas :global(.copy-field-btn) {
-    color: var(--accent-azure);
+  @media (max-width: 768px) {
+    .card-canvas :global(.copy-field-btn) {
+      min-height: 44px;
+      padding: 0 14px;
+    }
   }
 
   .card-canvas :global(.copy-field-btn:hover) {
-    transform: translateY(-1px);
-    border-color: var(--accent-azure-bright);
-    background: rgba(108, 192, 245, 0.22);
+    border-color: var(--accent-azure);
+    background: var(--accent-azure-glow);
   }
 
   .card-canvas :global(.copy-field-btn.is-copied) {
-    border-color: var(--accent-gold-bright);
+    border-color: var(--accent-gold);
     background: var(--accent-gold-soft);
-    color: var(--accent-gold-bright);
-  }
-
-  :global(html[data-theme='day']) .card-canvas :global(.copy-field-btn.is-copied) {
     color: var(--accent-gold);
   }
 
-  /* Shared Frosted Card Surface */
+  /* Shared Single-Tier Glass Card Surface (inherits backdrop-filter from global.css) */
   .hero-card,
   .surface-card {
     position: relative;
-    padding: clamp(24px, 3vw, 34px);
+    padding: clamp(20px, 3vw, 32px);
     border-radius: var(--radius-lg);
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    box-shadow: var(--shadow-soft), inset 0 1px 0 var(--rim-highlight);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow-soft), inset 0 1px 0 var(--glass-specular);
     overflow: hidden;
-    transition: transform 240ms var(--ease-out), border-color 240ms var(--ease-out), box-shadow 240ms var(--ease-out);
-  }
-
-  .hero-card::before,
-  .surface-card::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 14%;
-    right: 14%;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(132, 197, 240, 0.45), transparent);
+    transition: transform 200ms var(--ease-out), border-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
   }
 
   .surface-card:hover {
-    transform: translateY(-3px);
-    border-color: rgba(132, 197, 240, 0.42);
-    box-shadow: var(--shadow-lift), inset 0 1px 0 var(--rim-highlight);
+    transform: translateY(-2px);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-lift);
   }
 
   .card-kicker {
@@ -563,10 +601,7 @@ const gearColumns = [
 
   /* 1. Hero Identity Card */
   .hero-card {
-    background:
-      radial-gradient(520px 260px at 8% 12%, var(--accent-azure-soft), transparent 70%),
-      radial-gradient(460px 240px at 92% 16%, var(--accent-gold-soft), transparent 70%),
-      var(--bg-surface);
+    background-color: var(--bg-surface);
   }
 
   .hero-card-grid {
@@ -657,16 +692,16 @@ const gearColumns = [
   }
 
   :global(html[data-theme='day']) .motto-azure {
-    color: #3f7fbf;
+    color: #1660b0;
   }
 
   :global(html[data-theme='day']) .motto-gold {
-    color: #b5822a;
+    color: #885200;
   }
 
   .motto-alt {
     display: none;
-    color: #84c5f0;
+    color: var(--accent-azure);
   }
 
   :global(html[data-lang='ja']) .motto-zh,
@@ -695,41 +730,36 @@ const gearColumns = [
   .hero-btn {
     display: inline-flex;
     align-items: center;
-    padding: 8px 16px;
-    border-radius: 999px;
-    border: 1px solid var(--border-strong);
-    background: var(--bg-surface-solid);
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--glass-border);
+    background: var(--bg-inner-glass);
     color: var(--text-primary);
     font-size: 0.84rem;
     font-weight: 600;
-    transition: transform 180ms var(--ease-out), border-color 180ms var(--ease-out);
-  }
-
-  .hero-btn.is-primary {
-    border-color: transparent;
-    background: linear-gradient(135deg, var(--accent-azure) 0%, #52b8ff 100%);
-    color: #ffffff;
-    box-shadow: 0 8px 20px var(--accent-azure-glow);
+    transition: transform 160ms var(--ease-out), border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
   }
 
   .hero-btn:hover {
-    transform: translateY(-2px);
-    border-color: var(--accent-azure-bright);
+    transform: translateY(-1px);
+    border-color: var(--accent-azure);
+    background: var(--accent-azure-soft);
   }
 
-  /* 2x2 Facts */
+  /* 2x2 Facts (Non-blurred inner tint — zero nested glass blur) */
   .hero-facts {
     margin: 0;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    gap: 10px;
   }
 
   .fact-tile {
-    padding: 14px 16px;
+    padding: 13px 15px;
     border-radius: var(--radius-md);
     border: 1px solid var(--border-subtle);
-    background: var(--bg-surface-solid);
+    background: var(--bg-inner-glass);
     transition: transform 200ms var(--ease-out), border-color 200ms var(--ease-out);
   }
 
@@ -776,85 +806,84 @@ const gearColumns = [
   .dock-pill {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    padding: 7px 10px 7px 14px;
-    border-radius: 999px;
+    justify-content: space-between;
+    gap: 8px 10px;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 4px 10px 4px 13px;
+    border-radius: var(--radius-sm);
     border: 1px solid var(--border-subtle);
-    background: var(--bg-surface-solid);
+    background: var(--bg-inner-glass);
     transition: transform 180ms var(--ease-out), border-color 180ms var(--ease-out);
   }
 
   .dock-pill:hover {
-    transform: translateY(-2px);
-    border-color: var(--accent-azure-bright);
+    transform: translateY(-1px);
+    border-color: var(--accent-azure);
   }
 
   .dock-link {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: 8px;
+    gap: 2px 8px;
+    min-width: 0;
+    flex: 1 1 auto;
     font-size: 0.82rem;
   }
 
   .dock-label {
     font-weight: 600;
     color: var(--text-primary);
+    flex-shrink: 0;
   }
 
   .dock-val {
     color: var(--text-secondary);
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   .dock-arrow {
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
     display: grid;
     place-items: center;
     background: var(--accent-azure-soft);
-    color: var(--accent-azure-bright);
-    font-size: 0.76rem;
+    color: var(--accent-azure);
+    font-size: 0.78rem;
     font-weight: 600;
     transition: transform 180ms var(--ease-out);
-  }
-
-  :global(html[data-theme='day']) .dock-arrow {
-    color: var(--accent-azure);
   }
 
   .dock-pill:hover .dock-arrow {
     transform: translate(1px, -1px);
   }
 
-  /* 2. Twin Floating Quote Bookmarks */
-  .quotes-duo {
+  /* 3. Open Editorial Epigraph Ribbon (No boxed quote cards) */
+  .epigraph-ribbon {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(16px, 2.2vw, 24px);
+    gap: clamp(20px, 3vw, 44px);
+    padding: clamp(22px, 2.8vw, 30px) clamp(8px, 1.5vw, 18px);
+    border-top: 1px solid var(--border-subtle);
+    border-bottom: 1px solid var(--border-subtle);
   }
 
-  .quote-bookmark {
+  .epigraph-entry {
+    position: relative;
     display: grid;
-    grid-template-columns: 22px minmax(0, 1fr);
+    grid-template-columns: 20px minmax(0, 1fr);
     gap: 14px;
     align-items: start;
     margin: 0;
-    padding: 20px 24px;
-    border-radius: var(--radius-lg);
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    box-shadow: var(--shadow-soft), inset 0 1px 0 var(--rim-highlight);
-    transition: transform 220ms var(--ease-out), border-color 220ms var(--ease-out);
   }
 
-  .quote-bookmark.is-azure:hover {
-    transform: translateY(-3px);
-    border-color: rgba(108, 192, 245, 0.5);
-  }
-
-  .quote-bookmark.is-gold:hover {
-    transform: translateY(-3px);
-    border-color: rgba(248, 214, 141, 0.5);
+  .epigraph-entry:nth-child(2) {
+    padding-left: clamp(18px, 2.6vw, 36px);
+    border-left: 1px solid var(--border-subtle);
   }
 
   .quote-blossom {
@@ -887,13 +916,13 @@ const gearColumns = [
   .quote-sub {
     margin: 0 0 6px;
     font-size: 0.78rem;
-    font-style: italic;
     color: var(--text-muted);
   }
 
-  .quote-bookmark cite {
+  .epigraph-entry cite {
     display: block;
     font-style: normal;
+    font-family: var(--font-sans);
     font-size: 0.78rem;
     color: var(--accent-azure);
   }
@@ -918,7 +947,7 @@ const gearColumns = [
     padding: 16px 18px;
     border-radius: var(--radius-md);
     border: 1px solid var(--border-subtle);
-    background: var(--bg-surface-solid);
+    background: var(--bg-inner-glass);
   }
 
   .micro-label {
@@ -941,7 +970,6 @@ const gearColumns = [
   .species-footnote {
     margin: 0;
     font-size: 0.82rem;
-    font-style: italic;
     line-height: 1.65;
     color: var(--text-muted);
   }
@@ -979,7 +1007,7 @@ const gearColumns = [
     padding: 16px 18px;
     border-radius: var(--radius-md);
     border: 1px solid var(--border-subtle);
-    background: var(--bg-surface-solid);
+    background: var(--bg-inner-glass);
   }
 
   .trivia-body h3 {
@@ -1016,12 +1044,13 @@ const gearColumns = [
 
   .notes-list li {
     display: grid;
-    grid-template-columns: 16px minmax(0, 1fr);
+    grid-template-columns: 10px minmax(0, 1fr);
+    align-items: start;
     gap: 10px;
     padding: 12px 14px;
     border-radius: var(--radius-sm);
     border: 1px solid var(--border-subtle);
-    background: var(--bg-surface-solid);
+    background: var(--bg-inner-glass);
     font-size: 0.86rem;
     line-height: 1.66;
     color: var(--text-secondary);
@@ -1033,23 +1062,19 @@ const gearColumns = [
     border-color: rgba(132, 197, 240, 0.38);
   }
 
-  .note-star.is-azure {
-    color: #6cc0f5;
+  .note-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-full);
+    margin-top: 8px;
   }
 
-  .note-star.is-gold {
-    color: #f8d68d;
+  .note-dot.is-azure {
+    background: var(--accent-azure);
   }
 
-  .notes-sign {
-    margin: 16px 0 0;
-    padding-top: 12px;
-    border-top: 1px dashed var(--border-subtle);
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    color: var(--text-muted);
-    text-align: center;
+  .note-dot.is-gold {
+    background: var(--accent-gold);
   }
 
   /* 4. Gear & Film Balanced 3-Column Grid */
@@ -1083,7 +1108,7 @@ const gearColumns = [
     padding: 16px 18px;
     border-radius: var(--radius-md);
     border: 1px solid var(--border-subtle);
-    background: var(--bg-surface-solid);
+    background: var(--bg-inner-glass);
     display: grid;
     gap: 12px;
     transition: transform 200ms var(--ease-out), border-color 200ms var(--ease-out);
@@ -1164,16 +1189,13 @@ const gearColumns = [
     color: var(--accent-gold);
   }
 
-  .device-mark-star {
+  .device-mark-secondary {
     width: 14px;
     text-align: center;
     flex-shrink: 0;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
+    font-weight: 700;
     line-height: 1;
-    color: #6cc0f5;
-  }
-
-  :global(html[data-theme='day']) .device-mark-star {
     color: var(--accent-azure);
   }
 
@@ -1228,13 +1250,13 @@ const gearColumns = [
   }
 
   .game-pill {
-    padding: 5px 11px;
-    border-radius: 999px;
+    padding: 5px 10px;
+    border-radius: var(--radius-sm);
     border: 1px solid var(--border-subtle);
-    background: var(--bg-surface-solid);
+    background: var(--bg-inner-glass);
     font-size: 0.8rem;
     color: var(--text-primary);
-    transition: transform 180ms var(--ease-out), border-color 180ms var(--ease-out);
+    transition: transform 160ms var(--ease-out), border-color 160ms var(--ease-out);
   }
 
   .game-pill:hover {
@@ -1265,10 +1287,11 @@ const gearColumns = [
   }
 
   .skill-badge {
-    padding: 2px 9px;
-    border-radius: 999px;
+    padding: 2px 8px;
+    border-radius: var(--radius-sm);
     font-size: 0.72rem;
     font-weight: 600;
+    white-space: nowrap;
   }
 
   .skill-row.is-proficient .skill-badge {
@@ -1330,8 +1353,8 @@ const gearColumns = [
 
   .meter-track {
     height: 7px;
-    border-radius: 999px;
-    background: var(--bg-surface-solid);
+    border-radius: var(--radius-sm);
+    background: var(--bg-inner-glass);
     border: 1px solid var(--border-subtle);
     overflow: hidden;
   }
@@ -1339,7 +1362,7 @@ const gearColumns = [
   .meter-fill {
     height: 100%;
     width: 100%;
-    border-radius: 999px;
+    border-radius: var(--radius-sm);
     transform-origin: left center;
     transform: scaleX(0);
     transition: transform 760ms cubic-bezier(0.22, 1, 0.36, 1) var(--bar-delay, 0ms);
@@ -1373,7 +1396,6 @@ const gearColumns = [
     padding-top: 14px;
     border-top: 1px dashed var(--border-subtle);
     font-size: 0.82rem;
-    font-style: italic;
     color: var(--text-muted);
   }
 
@@ -1388,16 +1410,28 @@ const gearColumns = [
   }
 
   @media (max-width: 720px) {
-    .quotes-duo,
+    .epigraph-ribbon,
     .species-row,
     .hero-facts,
     .hero-profile {
       grid-template-columns: minmax(0, 1fr);
     }
 
+    .epigraph-entry:nth-child(2) {
+      padding-left: 0;
+      padding-top: 18px;
+      border-left: 0;
+      border-top: 1px solid var(--border-subtle);
+    }
+
     .hero-avatar-wrap {
       width: 94px;
       height: 94px;
+    }
+
+    .dock-pill {
+      width: 100%;
+      padding: 6px 10px 6px 12px;
     }
   }
 </style>

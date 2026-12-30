@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FALLBACK_GITHUB_ACTIVITY } from '../data/creations';
+import { useLang } from '../i18n/useLang';
 
 interface ContributionDay {
   date: string;
@@ -10,6 +11,7 @@ interface ActivityEvent {
   id: string;
   type: string;
   action: string;
+  actionEn?: string;
   repo: string;
   href: string;
   createdAt: string;
@@ -39,11 +41,22 @@ function formatDateShort(iso: string): string {
   return `${d.getFullYear()}.${m}.${day}`;
 }
 
+const KNOWN_EVENT_TYPES = new Set([
+  'PushEvent',
+  'ReleaseEvent',
+  'CreateEvent',
+  'ForkEvent',
+  'WatchEvent',
+  'IssuesEvent',
+  'PullRequestEvent',
+]);
+
 interface GithubActivityCardProps {
   username?: string;
 }
 
 export default function GithubActivityCard({ username }: GithubActivityCardProps) {
+  const { t, isEn } = useLang();
   const configuredUser = username || FALLBACK_GITHUB_ACTIVITY.username;
   const [data, setData] = useState<GithubActivityPayload>({
     username: configuredUser,
@@ -53,6 +66,8 @@ export default function GithubActivityCard({ username }: GithubActivityCardProps
   });
   const [liveLoaded, setLiveLoaded] = useState(false);
   const [hoverDay, setHoverDay] = useState<ContributionDay | null>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -84,19 +99,58 @@ export default function GithubActivityCard({ username }: GithubActivityCardProps
     };
   }, []);
 
-  // Group days into 7-day columns (weeks)
+  // Group days into 7-day columns (26 weeks)
   const weeks: ContributionDay[][] = [];
   for (let i = 0; i < data.days.length; i += 7) {
     weeks.push(data.days.slice(i, i + 7));
   }
+
+  // Auto-scroll heatmap to the most recent active weeks on narrow viewports
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || weeks.length === 0) return;
+
+    const scrollToRecent = () => {
+      if (el.scrollWidth > el.clientWidth) {
+        el.scrollLeft = el.scrollWidth;
+      }
+      setCanScrollLeft(el.scrollLeft > 4);
+    };
+
+    const onScroll = () => {
+      setCanScrollLeft(el.scrollLeft > 4);
+    };
+
+    scrollToRecent();
+    el.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', scrollToRecent, { passive: true });
+    return () => {
+      el.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', scrollToRecent);
+    };
+  }, [weeks.length]);
+
+  const contribTemplate = t('gh.contrib26w', '近 26 周共 {n} 次贡献');
+  const [contribPrefix, contribSuffix] = contribTemplate.split('{n}');
+  const hasHeatmap = weeks.length > 0;
+
+  const getEventAction = (ev: ActivityEvent) => {
+    if (KNOWN_EVENT_TYPES.has(ev.type)) {
+      return t(`gh.event.${ev.type}`, isEn ? (ev.actionEn ?? ev.action) : ev.action);
+    }
+    return t('gh.event.default', isEn ? (ev.actionEn ?? 'Active in') : ev.action);
+  };
 
   return (
     <div className="gh-activity-wrap">
       <div className="gh-summary-row">
         <div className="gh-summary-left">
           <span className="gh-live-dot" data-live={liveLoaded ? 'true' : 'false'} aria-hidden="true" />
-          <strong className="tabular">{data.totalContributions}</strong>
-          <span>contributions in the last year</span>
+          <span>
+            {contribPrefix}
+            <strong className="tabular">{data.totalContributions}</strong>
+            {contribSuffix}
+          </span>
         </div>
         <a
           className="gh-profile-link"
@@ -108,66 +162,77 @@ export default function GithubActivityCard({ username }: GithubActivityCardProps
         </a>
       </div>
 
-      {weeks.length > 0 && (
-        <div className="gh-heatmap-panel">
-          <div className="gh-heatmap-scroll">
-            <div className="gh-heatmap-grid" role="img" aria-label={`GitHub 近半年贡献热力图，过去一年共 ${data.totalContributions} 次贡献`}>
-              {weeks.map((week, wIdx) => (
-                <div className="gh-heatmap-col" key={wIdx}>
-                  {week.map((day) => (
-                    <span
-                      key={day.date}
-                      className={`gh-cell level-${Math.min(4, Math.max(0, day.level))}`}
-                      title={`${day.date}`}
-                      onMouseEnter={() => setHoverDay(day)}
-                      onMouseLeave={() => setHoverDay(null)}
-                    />
+      <div className={`gh-body-split ${hasHeatmap ? 'has-heatmap' : ''}`}>
+        {hasHeatmap && (
+          <div className="gh-heatmap-panel">
+            <div className={`gh-heatmap-scroll-wrap ${canScrollLeft ? 'has-left-fade' : ''}`}>
+              <div className="gh-heatmap-scroll" ref={scrollRef}>
+                <div
+                  className="gh-heatmap-grid"
+                  role="img"
+                  aria-label={contribTemplate.replace('{n}', String(data.totalContributions))}
+                >
+                  {weeks.map((week, wIdx) => (
+                    <div className="gh-heatmap-col" key={wIdx}>
+                      {week.map((day) => (
+                        <span
+                          key={day.date}
+                          className={`gh-cell level-${Math.min(4, Math.max(0, day.level))}`}
+                          title={day.date}
+                          onMouseEnter={() => setHoverDay(day)}
+                          onMouseLeave={() => setHoverDay(null)}
+                        />
+                      ))}
+                    </div>
                   ))}
                 </div>
-              ))}
+              </div>
+            </div>
+
+            <div className="gh-heatmap-foot">
+              <span className="gh-hover-readout tabular">
+                {hoverDay
+                  ? t('gh.heatmapHover', '{date} · 活跃度 Lv.{level}')
+                      .replace('{date}', hoverDay.date)
+                      .replace('{level}', String(hoverDay.level))
+                  : t('gh.heatmapHint', '近 26 周')}
+              </span>
+              <div className="gh-legend" aria-hidden="true">
+                <span>{t('gh.legendLess', '少')}</span>
+                <i className="gh-cell level-0" />
+                <i className="gh-cell level-1" />
+                <i className="gh-cell level-2" />
+                <i className="gh-cell level-3" />
+                <i className="gh-cell level-4" />
+                <span>{t('gh.legendMore', '多')}</span>
+              </div>
             </div>
           </div>
+        )}
 
-          <div className="gh-heatmap-foot">
-            <span className="gh-hover-readout tabular">
-              {hoverDay
-                ? `${hoverDay.date} · 活跃度 Lv.${hoverDay.level}`
-                : '近 26 周贡献热力图（悬停格子查看日期）'}
-            </span>
-            <div className="gh-legend" aria-hidden="true">
-              <span>少</span>
-              <i className="gh-cell level-0" />
-              <i className="gh-cell level-1" />
-              <i className="gh-cell level-2" />
-              <i className="gh-cell level-3" />
-              <i className="gh-cell level-4" />
-              <span>多</span>
-            </div>
-          </div>
-        </div>
-      )}
-
-      <ul className="gh-events-list">
-        {data.events.map((ev, idx) => (
-          <li className="gh-event-item" key={ev.id}>
-            <span className={`gh-event-star ${idx % 2 === 0 ? 'is-azure' : 'is-gold'}`} aria-hidden="true">
-              ✦
-            </span>
-            <div className="gh-event-body">
-              <span className="gh-event-action">{ev.action}</span>
-              <a
-                className="gh-event-repo"
-                href={ev.href}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {ev.repo}
-              </a>
-            </div>
-            <time className="gh-event-time tabular">{formatDateShort(ev.createdAt)}</time>
-          </li>
-        ))}
-      </ul>
+        <ul className="gh-events-list">
+          {data.events.map((ev, idx) => (
+            <li className="gh-event-item" key={ev.id}>
+              <span
+                className={`gh-event-dot ${idx % 2 === 0 ? 'is-azure' : 'is-gold'}`}
+                aria-hidden="true"
+              />
+              <div className="gh-event-body">
+                <span className="gh-event-action">{getEventAction(ev)}</span>
+                <a
+                  className="gh-event-repo"
+                  href={ev.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {ev.repo}
+                </a>
+              </div>
+              <time className="gh-event-time tabular">{formatDateShort(ev.createdAt)}</time>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }

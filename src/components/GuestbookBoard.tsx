@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useLang, type Lang } from '../i18n/useLang';
 
 interface GuestbookEntry {
   id: string;
@@ -17,14 +18,26 @@ interface Props {
   qq: string;
 }
 
-const MOODS = ['打个招呼', '返图/约拍', '交换友链', '碎碎念'];
+const MOOD_ITEMS = [
+  { value: '打个招呼', key: 'gb.mood.hello' },
+  { value: '返图/约拍', key: 'gb.mood.photo' },
+  { value: '交换友链', key: 'gb.mood.friends' },
+  { value: '碎碎念', key: 'gb.mood.chat' },
+] as const;
+
+const MOOD_KEY_MAP: Record<string, string> = Object.fromEntries(
+  MOOD_ITEMS.map((item) => [item.value, item.key])
+);
+
 const ADMIN_SESSION_KEY = 'cloud-prism-gb-admin-token';
 const API_BASE = (import.meta.env.PUBLIC_API_BASE || '').replace(/\/+$/, '');
 const apiUrl = (path: string) => `${API_BASE}${path}`;
 
-function formatDate(iso: string): string {
+function formatDate(iso: string, lang: Lang): string {
+  const locale =
+    lang === 'en' ? 'en-US' : lang === 'ja' ? 'ja-JP' : lang === 'zh-TW' ? 'zh-TW' : 'zh-CN';
   try {
-    return new Intl.DateTimeFormat('zh-CN', {
+    return new Intl.DateTimeFormat(locale, {
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
@@ -38,45 +51,47 @@ function formatDate(iso: string): string {
 }
 
 export default function GuestbookBoard({ maxLength, qq }: Props) {
+  const { lang, t } = useLang();
   const [entries, setEntries] = useState<GuestbookEntry[]>([]);
   const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState('');
+  const [loadErrorKey, setLoadErrorKey] = useState('');
 
   // Public form state
   const [nickname, setNickname] = useState('');
   const [site, setSite] = useState('');
-  const [mood, setMood] = useState(MOODS[0]);
+  const [mood, setMood] = useState<string>(MOOD_ITEMS[0].value);
   const [content, setContent] = useState('');
   const [honeypot, setHoneypot] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
+  const [errorKey, setErrorKey] = useState('');
+  const [noticeActive, setNoticeActive] = useState(false);
 
-  // Owner moderation state
+  // Owner moderation modal state (triggered ONLY via ?admin=1)
   const [adminOpen, setAdminOpen] = useState(false);
   const [adminToken, setAdminToken] = useState('');
   const [tokenInput, setTokenInput] = useState('');
   const [adminAuthed, setAdminAuthed] = useState(false);
   const [adminLoading, setAdminLoading] = useState(false);
-  const [adminError, setAdminError] = useState('');
+  const [adminErrorKey, setAdminErrorKey] = useState('');
   const [adminEntries, setAdminEntries] = useState<GuestbookEntry[]>([]);
   const [adminFilter, setAdminFilter] = useState<'pending' | 'approved' | 'all'>('pending');
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
+  const tokenInputRef = useRef<HTMLInputElement | null>(null);
 
   const fetchPublicEntries = useCallback(async () => {
     setLoading(true);
-    setLoadError('');
+    setLoadErrorKey('');
     try {
       const res = await fetch(apiUrl('/api/guestbook'), { cache: 'no-store' });
       const data = (await res.json()) as { entries?: GuestbookEntry[]; error?: string };
       if (!res.ok) {
-        setLoadError(data.error || '暂时无法加载留言，请稍后再试。');
+        setLoadErrorKey('gb.errLoad');
         return;
       }
       setEntries(Array.isArray(data.entries) ? data.entries : []);
     } catch {
-      setLoadError('网络连接异常，暂时无法加载留言。');
+      setLoadErrorKey('gb.errNetworkLoad');
     } finally {
       setLoading(false);
     }
@@ -84,7 +99,7 @@ export default function GuestbookBoard({ maxLength, qq }: Props) {
 
   const fetchAdminEntries = useCallback(async (token: string) => {
     setAdminLoading(true);
-    setAdminError('');
+    setAdminErrorKey('');
     try {
       const res = await fetch(apiUrl('/api/guestbook/admin'), {
         headers: { Authorization: `Bearer ${token}` },
@@ -93,7 +108,7 @@ export default function GuestbookBoard({ maxLength, qq }: Props) {
       const data = (await res.json()) as { entries?: GuestbookEntry[]; error?: string };
       if (!res.ok) {
         setAdminAuthed(false);
-        setAdminError(data.error || '口令不正确。');
+        setAdminErrorKey('gb.adminErrBadToken');
         try {
           window.sessionStorage.removeItem(ADMIN_SESSION_KEY);
         } catch {}
@@ -115,7 +130,7 @@ export default function GuestbookBoard({ maxLength, qq }: Props) {
       } catch {}
       return true;
     } catch {
-      setAdminError('连接审核接口失败，请稍后重试。');
+      setAdminErrorKey('gb.adminErrConnect');
       return false;
     } finally {
       setAdminLoading(false);
@@ -129,33 +144,44 @@ export default function GuestbookBoard({ maxLength, qq }: Props) {
       const savedToken = window.sessionStorage.getItem(ADMIN_SESSION_KEY);
       if (params.get('admin') === '1') {
         setAdminOpen(true);
-      }
-      if (savedToken) {
-        setTokenInput(savedToken);
-        if (params.get('admin') === '1') {
+        if (savedToken) {
+          setTokenInput(savedToken);
           void fetchAdminEntries(savedToken);
         }
       }
     } catch {}
   }, [fetchPublicEntries, fetchAdminEntries]);
 
+  // Auto-focus token input & bind Esc close when admin modal opens
+  useEffect(() => {
+    if (!adminOpen) return;
+    if (!adminAuthed) {
+      window.setTimeout(() => tokenInputRef.current?.focus(), 40);
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setAdminOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [adminOpen, adminAuthed]);
+
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
-    setError('');
-    setNotice('');
+    setErrorKey('');
+    setNoticeActive(false);
 
     const cleanName = nickname.trim();
     const cleanContent = content.trim();
     if (!cleanName) {
-      setError('请先写个昵称吧。');
+      setErrorKey('gb.errNoName');
       return;
     }
     if (!cleanContent) {
-      setError('留言内容还空着呢。');
+      setErrorKey('gb.errNoContent');
       return;
     }
     if (cleanContent.length > maxLength) {
-      setError(`留言请控制在 ${maxLength} 字以内。`);
+      setErrorKey('gb.errTooLong');
       return;
     }
 
@@ -172,18 +198,30 @@ export default function GuestbookBoard({ maxLength, qq }: Props) {
           website_hp: honeypot,
         }),
       });
-      const data = (await res.json()) as { message?: string; error?: string };
+      const data = (await res.json()) as { message?: string; error?: string; code?: string };
       if (!res.ok) {
-        setError(data.error || '提交失败，请稍后再试。');
+        if (data.code === 'SPAM_REJECTED') {
+          setErrorKey('gb.errSpam');
+        } else if (data.code === 'RATE_LIMITED' || res.status === 429) {
+          setErrorKey('gb.errRateLimit');
+        } else if (data.code === 'MISSING_NICKNAME') {
+          setErrorKey('gb.errNoName');
+        } else if (data.code === 'MISSING_CONTENT') {
+          setErrorKey('gb.errNoContent');
+        } else if (data.code === 'CONTENT_TOO_LONG') {
+          setErrorKey('gb.errTooLong');
+        } else {
+          setErrorKey('gb.errSubmit');
+        }
         return;
       }
       setContent('');
-      setNotice(data.message || '留言已收到，会在站长审核通过后公开展示 ✦');
+      setNoticeActive(true);
       if (adminAuthed && adminToken) {
         void fetchAdminEntries(adminToken);
       }
     } catch {
-      setError('网络似乎有点问题，提交失败了，请稍后再试。');
+      setErrorKey('gb.errNetworkSubmit');
     } finally {
       setSubmitting(false);
     }
@@ -193,7 +231,7 @@ export default function GuestbookBoard({ maxLength, qq }: Props) {
     event.preventDefault();
     const trimmed = tokenInput.trim();
     if (!trimmed) {
-      setAdminError('请输入站长审核口令。');
+      setAdminErrorKey('gb.adminErrEmptyToken');
       return;
     }
     await fetchAdminEntries(trimmed);
@@ -203,16 +241,19 @@ export default function GuestbookBoard({ maxLength, qq }: Props) {
     setAdminAuthed(false);
     setAdminToken('');
     setAdminEntries([]);
-    setAdminError('');
+    setAdminErrorKey('');
     try {
       window.sessionStorage.removeItem(ADMIN_SESSION_KEY);
     } catch {}
   };
 
-  const handleAdminPatch = async (id: string, payload: { status?: 'approved' | 'pending'; reply?: string }) => {
+  const handleAdminPatch = async (
+    id: string,
+    payload: { status?: 'approved' | 'pending'; reply?: string }
+  ) => {
     if (!adminToken) return;
     setBusyId(id);
-    setAdminError('');
+    setAdminErrorKey('');
     try {
       const res = await fetch(apiUrl('/api/guestbook/admin'), {
         method: 'PATCH',
@@ -223,13 +264,12 @@ export default function GuestbookBoard({ maxLength, qq }: Props) {
         body: JSON.stringify({ id, ...payload }),
       });
       if (!res.ok) {
-        const data = (await res.json()) as { error?: string };
-        setAdminError(data.error || '操作失败。');
+        setAdminErrorKey('gb.adminErrAction');
         return;
       }
       await Promise.all([fetchAdminEntries(adminToken), fetchPublicEntries()]);
     } catch {
-      setAdminError('网络异常，操作失败。');
+      setAdminErrorKey('gb.adminErrNetwork');
     } finally {
       setBusyId(null);
     }
@@ -238,20 +278,19 @@ export default function GuestbookBoard({ maxLength, qq }: Props) {
   const handleAdminDelete = async (id: string) => {
     if (!adminToken) return;
     setBusyId(id);
-    setAdminError('');
+    setAdminErrorKey('');
     try {
       const res = await fetch(apiUrl(`/api/guestbook/admin?id=${encodeURIComponent(id)}`), {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${adminToken}` },
       });
       if (!res.ok) {
-        const data = (await res.json()) as { error?: string };
-        setAdminError(data.error || '删除失败。');
+        setAdminErrorKey('gb.adminErrDelete');
         return;
       }
       await Promise.all([fetchAdminEntries(adminToken), fetchPublicEntries()]);
     } catch {
-      setAdminError('网络异常，删除失败。');
+      setAdminErrorKey('gb.adminErrNetwork');
     } finally {
       setBusyId(null);
     }
@@ -259,19 +298,36 @@ export default function GuestbookBoard({ maxLength, qq }: Props) {
 
   const pendingCount = adminEntries.filter((e) => e.status === 'pending').length;
   const approvedCount = adminEntries.filter((e) => e.status === 'approved').length;
-  const filteredAdmin = adminEntries.filter((e) => adminFilter === 'all' || e.status === adminFilter);
+  const filteredAdmin = adminEntries.filter(
+    (e) => adminFilter === 'all' || e.status === adminFilter
+  );
+
+  const countLabel = loading
+    ? t('gb.loadingCount', '读取中…')
+    : entries.length === 1
+      ? t('gb.countOne', '1 条留言')
+      : t('gb.count', '{n} 条留言').replace('{n}', String(entries.length));
+
+  const renderMoodLabel = (rawMood: string) => {
+    const key = MOOD_KEY_MAP[rawMood];
+    return key ? t(key, rawMood) : rawMood;
+  };
+
+  const resolvedError = errorKey
+    ? t(errorKey).replace('{max}', String(maxLength))
+    : '';
 
   return (
     <div className="guestbook-shell">
       <div className="guestbook-layout">
         <section className="guestbook-form-card" aria-labelledby="gb-form-title">
           <div className="guestbook-card-head">
-            <h2 id="gb-form-title">写一条留言</h2>
-            <span className="guestbook-badge">审核后展示</span>
+            <h2 id="gb-form-title">{t('gb.formTitle', '写一条留言')}</h2>
           </div>
           <p className="guestbook-hint">
-            留言提交后会先交由站长审核，通过后即会出现在右侧；想直接联系也可以复制 QQ{' '}
-            <strong className="tabular">{qq}</strong>。
+            {t('gb.hint', '留言审核后公开；直接联系可加 QQ ')}
+            <strong className="tabular">{qq}</strong>
+            {t('gb.hintSuffix', '。')}
           </p>
 
           <form className="guestbook-form" onSubmit={handleSubmit} noValidate>
@@ -291,46 +347,50 @@ export default function GuestbookBoard({ maxLength, qq }: Props) {
 
             <div className="guestbook-row">
               <label className="guestbook-field">
-                <span>昵称 *</span>
+                <span>{t('gb.nicknameLabel', '昵称 *')}</span>
                 <input
                   type="text"
                   value={nickname}
                   onChange={(e) => setNickname(e.target.value)}
-                  placeholder="怎么称呼你"
+                  placeholder={t('gb.nicknamePlaceholder', '怎么称呼你')}
                   maxLength={24}
                   required
                 />
               </label>
 
               <label className="guestbook-field">
-                <span>主页 / 站点（可选）</span>
+                <span>{t('gb.siteLabel', '主页 / 站点（可选）')}</span>
                 <input
                   type="url"
                   value={site}
                   onChange={(e) => setSite(e.target.value)}
-                  placeholder="https://..."
+                  placeholder={t('gb.sitePlaceholder', 'https://...')}
                   maxLength={120}
                 />
               </label>
             </div>
 
-            <div className="guestbook-moods" role="group" aria-label="留言标签">
-              {MOODS.map((item) => (
+            <div
+              className="guestbook-moods"
+              role="group"
+              aria-label={t('gb.moodGroupAria', '留言标签')}
+            >
+              {MOOD_ITEMS.map((item) => (
                 <button
-                  key={item}
+                  key={item.value}
                   type="button"
-                  className={`filter-pill ${mood === item ? 'is-active' : ''}`}
-                  onClick={() => setMood(item)}
-                  aria-pressed={mood === item}
+                  className={`gb-mood-chip ${mood === item.value ? 'is-active' : ''}`}
+                  onClick={() => setMood(item.value)}
+                  aria-pressed={mood === item.value}
                 >
-                  {item}
+                  {t(item.key, item.value)}
                 </button>
               ))}
             </div>
 
             <label className="guestbook-field">
               <span className="guestbook-label-line">
-                <span>留言内容 *</span>
+                <span>{t('gb.contentLabel', '留言内容 *')}</span>
                 <em className="tabular">
                   {content.length} / {maxLength}
                 </em>
@@ -338,27 +398,30 @@ export default function GuestbookBoard({ maxLength, qq }: Props) {
               <textarea
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
-                placeholder="路过留个脚印、催更、交换友链或者随便聊聊都可以。"
+                placeholder={t(
+                  'gb.contentPlaceholder',
+                  '路过留个脚印、催更、交换友链或者随便聊聊都可以。'
+                )}
                 rows={4}
                 maxLength={maxLength}
                 required
               />
             </label>
 
-            {error && (
+            {resolvedError && (
               <p className="guestbook-feedback is-error" role="alert">
-                {error}
+                {resolvedError}
               </p>
             )}
-            {notice && (
+            {noticeActive && (
               <p className="guestbook-feedback is-ok" role="status">
-                {notice}
+                {t('gb.pendingNotice', '留言已收到，审核通过后即会公开显示。')}
               </p>
             )}
 
             <div className="guestbook-submit-row">
               <button type="submit" className="btn-primary" disabled={submitting}>
-                {submitting ? '正在投递…' : '留在云间'}
+                {submitting ? t('gb.submitting', '正在投递…') : t('gb.submit', '留在云间')}
               </button>
             </div>
           </form>
@@ -366,40 +429,31 @@ export default function GuestbookBoard({ maxLength, qq }: Props) {
 
         <section className="guestbook-list-wrap" aria-labelledby="gb-list-title">
           <div className="guestbook-list-head">
-            <h2 id="gb-list-title">云间留言</h2>
+            <h2 id="gb-list-title">{t('gb.listTitle', '云间留言')}</h2>
             <div className="guestbook-list-tools">
-              <span className="tabular">{loading ? '读取中…' : `${entries.length} 条留言`}</span>
-              <button
-                type="button"
-                className="guestbook-admin-toggle"
-                onClick={() => {
-                  const next = !adminOpen;
-                  setAdminOpen(next);
-                  if (next && !adminAuthed && tokenInput) {
-                    void fetchAdminEntries(tokenInput);
-                  }
-                }}
-              >
-                {adminOpen ? '收起审核' : '站长审核'}
-              </button>
+              <span className="tabular">{countLabel}</span>
             </div>
           </div>
 
           {loading ? (
             <div className="guestbook-card guestbook-empty">
-              <p>正在翻阅云间来信…</p>
+              <p>{t('gb.loadingList', '正在翻阅云间来信…')}</p>
             </div>
-          ) : loadError ? (
+          ) : loadErrorKey ? (
             <div className="guestbook-card guestbook-empty">
-              <p>{loadError}</p>
-              <button type="button" className="guestbook-retry-btn" onClick={() => void fetchPublicEntries()}>
-                重新加载
+              <p>{t(loadErrorKey)}</p>
+              <button
+                type="button"
+                className="guestbook-retry-btn"
+                onClick={() => void fetchPublicEntries()}
+              >
+                {t('gb.retry', '重新加载')}
               </button>
             </div>
           ) : entries.length === 0 ? (
             <div className="guestbook-card guestbook-empty">
-              <p>还没有公开留言。</p>
-              <span>欢迎写下第一条，审核通过后就会出现在这里。</span>
+              <p>{t('gb.emptyTitle', '还没有公开留言。')}</p>
+              <span>{t('gb.emptyDesc', '欢迎写下第一条，审核通过后就会出现在这里。')}</span>
             </div>
           ) : (
             <ol className="guestbook-list">
@@ -416,18 +470,18 @@ export default function GuestbookBoard({ maxLength, qq }: Props) {
                           entry.nickname
                         )}
                       </strong>
-                      <span className="guestbook-mood-tag">{entry.mood}</span>
+                      <span className="guestbook-mood-tag">{renderMoodLabel(entry.mood)}</span>
                     </div>
                     <div className="guestbook-item-meta">
                       <time className="tabular" dateTime={entry.createdAt}>
-                        {formatDate(entry.createdAt)}
+                        {formatDate(entry.createdAt, lang)}
                       </time>
                     </div>
                   </div>
                   <p className="guestbook-content">{entry.content}</p>
                   {entry.reply && (
                     <div className="guestbook-reply">
-                      <span className="guestbook-reply-label">✦ 站长回复</span>
+                      <span className="guestbook-reply-label">{t('gb.replyLabel', '站长回复')}</span>
                       <p>{entry.reply}</p>
                     </div>
                   )}
@@ -438,170 +492,216 @@ export default function GuestbookBoard({ maxLength, qq }: Props) {
         </section>
       </div>
 
+      {/* Owner Moderation Modal (Opened ONLY via /guestbook?admin=1 — always centered in viewport) */}
       {adminOpen && (
-        <section className="guestbook-admin-panel guestbook-card" aria-labelledby="gb-admin-title">
-          <div className="guestbook-card-head">
-            <h2 id="gb-admin-title">站长留言审核</h2>
-            {adminAuthed && (
+        <div
+          className="gb-admin-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="gb-admin-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setAdminOpen(false);
+          }}
+        >
+          <section className="guestbook-admin-panel guestbook-card">
+            <div className="guestbook-card-head">
+              <h2 id="gb-admin-title">{t('gb.adminTitle', '站长留言审核')}</h2>
               <div className="guestbook-admin-head-actions">
+                {adminAuthed && (
+                  <>
+                    <button
+                      type="button"
+                      className="guestbook-mini-btn"
+                      onClick={() => void fetchAdminEntries(adminToken)}
+                      disabled={adminLoading}
+                    >
+                      {t('gb.adminRefresh', '刷新')}
+                    </button>
+                    <button
+                      type="button"
+                      className="guestbook-mini-btn"
+                      onClick={handleAdminLogout}
+                    >
+                      {t('gb.adminLogout', '退出登录')}
+                    </button>
+                  </>
+                )}
                 <button
                   type="button"
                   className="guestbook-mini-btn"
-                  onClick={() => void fetchAdminEntries(adminToken)}
-                  disabled={adminLoading}
+                  onClick={() => setAdminOpen(false)}
                 >
-                  刷新
-                </button>
-                <button type="button" className="guestbook-mini-btn" onClick={handleAdminLogout}>
-                  退出登录
+                  {t('gb.adminClose', '收起审核')}
                 </button>
               </div>
-            )}
-          </div>
+            </div>
 
-          {!adminAuthed ? (
-            <form className="guestbook-admin-login" onSubmit={handleAdminLogin}>
-              <input
-                type="password"
-                value={tokenInput}
-                onChange={(e) => setTokenInput(e.target.value)}
-                placeholder="输入站长审核口令"
-                autoComplete="current-password"
-              />
-              <button type="submit" className="btn-primary" disabled={adminLoading}>
-                {adminLoading ? '验证中…' : '进入审核'}
-              </button>
-              {adminError && <p className="guestbook-feedback is-error">{adminError}</p>}
-            </form>
-          ) : (
-            <div className="guestbook-admin-body">
-              <div className="guestbook-moods" role="tablist" aria-label="按审核状态筛选">
-                <button
-                  type="button"
-                  role="tab"
-                  className={`filter-pill ${adminFilter === 'pending' ? 'is-active' : ''}`}
-                  onClick={() => setAdminFilter('pending')}
-                >
-                  待审核 ({pendingCount})
+            {!adminAuthed ? (
+              <form className="guestbook-admin-login" onSubmit={handleAdminLogin}>
+                <input
+                  ref={tokenInputRef}
+                  type="password"
+                  value={tokenInput}
+                  onChange={(e) => setTokenInput(e.target.value)}
+                  placeholder={t('gb.adminTokenPlaceholder', '输入站长审核口令')}
+                  autoComplete="current-password"
+                />
+                <button type="submit" className="btn-primary" disabled={adminLoading}>
+                  {adminLoading
+                    ? t('gb.adminLoggingIn', '验证中…')
+                    : t('gb.adminLoginBtn', '进入审核')}
                 </button>
-                <button
-                  type="button"
-                  role="tab"
-                  className={`filter-pill ${adminFilter === 'approved' ? 'is-active' : ''}`}
-                  onClick={() => setAdminFilter('approved')}
+                {adminErrorKey && (
+                  <p className="guestbook-feedback is-error">{t(adminErrorKey)}</p>
+                )}
+              </form>
+            ) : (
+              <div className="guestbook-admin-body">
+                <div
+                  className="guestbook-moods"
+                  role="group"
+                  aria-label={t('gb.adminFilterAria', '按审核状态筛选')}
                 >
-                  已通过 ({approvedCount})
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  className={`filter-pill ${adminFilter === 'all' ? 'is-active' : ''}`}
-                  onClick={() => setAdminFilter('all')}
-                >
-                  全部 ({adminEntries.length})
-                </button>
-              </div>
+                  <button
+                    type="button"
+                    className={`gb-mood-chip ${adminFilter === 'pending' ? 'is-active' : ''}`}
+                    aria-pressed={adminFilter === 'pending'}
+                    onClick={() => setAdminFilter('pending')}
+                  >
+                    {t('gb.adminPending', '待审核')} ({pendingCount})
+                  </button>
+                  <button
+                    type="button"
+                    className={`gb-mood-chip ${adminFilter === 'approved' ? 'is-active' : ''}`}
+                    aria-pressed={adminFilter === 'approved'}
+                    onClick={() => setAdminFilter('approved')}
+                  >
+                    {t('gb.adminApproved', '已通过')} ({approvedCount})
+                  </button>
+                  <button
+                    type="button"
+                    className={`gb-mood-chip ${adminFilter === 'all' ? 'is-active' : ''}`}
+                    aria-pressed={adminFilter === 'all'}
+                    onClick={() => setAdminFilter('all')}
+                  >
+                    {t('gb.adminAll', '全部')} ({adminEntries.length})
+                  </button>
+                </div>
 
-              {adminError && <p className="guestbook-feedback is-error">{adminError}</p>}
+                {adminErrorKey && (
+                  <p className="guestbook-feedback is-error">{t(adminErrorKey)}</p>
+                )}
 
-              {filteredAdmin.length === 0 ? (
-                <p className="guestbook-admin-empty">这个分类下暂时没有留言。</p>
-              ) : (
-                <ol className="guestbook-list">
-                  {filteredAdmin.map((entry) => {
-                    const isBusy = busyId === entry.id;
-                    return (
-                      <li key={entry.id} className="guestbook-admin-item">
-                        <div className="guestbook-item-head">
-                          <div className="guestbook-author">
-                            <strong>{entry.nickname}</strong>
-                            <span className="guestbook-mood-tag">{entry.mood}</span>
-                            <span className={`guestbook-status-pill is-${entry.status}`}>
-                              {entry.status === 'approved' ? '已公开' : '待审核'}
-                            </span>
+                {filteredAdmin.length === 0 ? (
+                  <p className="guestbook-admin-empty">
+                    {t('gb.adminEmpty', '这个分类下暂时没有留言。')}
+                  </p>
+                ) : (
+                  <ol className="guestbook-list">
+                    {filteredAdmin.map((entry) => {
+                      const isBusy = busyId === entry.id;
+                      return (
+                        <li key={entry.id} className="guestbook-admin-item">
+                          <div className="guestbook-item-head">
+                            <div className="guestbook-author">
+                              <strong>{entry.nickname}</strong>
+                              <span className="guestbook-mood-tag">
+                                {renderMoodLabel(entry.mood)}
+                              </span>
+                              <span className={`guestbook-status-pill is-${entry.status}`}>
+                                {entry.status === 'approved'
+                                  ? t('gb.adminStatusApproved', '已公开')
+                                  : t('gb.adminStatusPending', '待审核')}
+                              </span>
+                            </div>
+                            <time
+                              className="tabular guestbook-item-meta"
+                              dateTime={entry.createdAt}
+                            >
+                              {formatDate(entry.createdAt, lang)}
+                            </time>
                           </div>
-                          <time className="tabular guestbook-item-meta" dateTime={entry.createdAt}>
-                            {formatDate(entry.createdAt)}
-                          </time>
-                        </div>
 
-                        {entry.site && (
-                          <p className="guestbook-admin-site">
-                            站点：
-                            <a href={entry.site} target="_blank" rel="noopener noreferrer">
-                              {entry.site}
-                            </a>
-                          </p>
-                        )}
-                        <p className="guestbook-content">{entry.content}</p>
+                          {entry.site && (
+                            <p className="guestbook-admin-site">
+                              {t('gb.adminSitePrefix', '站点：')}
+                              <a href={entry.site} target="_blank" rel="noopener noreferrer">
+                                {entry.site}
+                              </a>
+                            </p>
+                          )}
+                          <p className="guestbook-content">{entry.content}</p>
 
-                        <div className="guestbook-admin-reply-row">
-                          <input
-                            type="text"
-                            value={replyDrafts[entry.id] ?? ''}
-                            onChange={(e) =>
-                              setReplyDrafts((prev) => ({ ...prev, [entry.id]: e.target.value }))
-                            }
-                            placeholder="写一句站长回复（可选）"
-                            maxLength={500}
-                          />
-                          <div className="guestbook-admin-actions">
-                            {entry.status !== 'approved' ? (
-                              <button
-                                type="button"
-                                className="guestbook-action-btn is-approve"
-                                disabled={isBusy}
-                                onClick={() =>
-                                  void handleAdminPatch(entry.id, {
-                                    status: 'approved',
-                                    reply: replyDrafts[entry.id] ?? '',
-                                  })
-                                }
-                              >
-                                通过并展示
-                              </button>
-                            ) : (
-                              <>
+                          <div className="guestbook-admin-reply-row">
+                            <input
+                              type="text"
+                              value={replyDrafts[entry.id] ?? ''}
+                              onChange={(e) =>
+                                setReplyDrafts((prev) => ({ ...prev, [entry.id]: e.target.value }))
+                              }
+                              placeholder={t('gb.adminReplyPlaceholder', '写一句站长回复（可选）')}
+                              maxLength={500}
+                            />
+                            <div className="guestbook-admin-actions">
+                              {entry.status !== 'approved' ? (
                                 <button
                                   type="button"
-                                  className="guestbook-action-btn"
+                                  className="guestbook-action-btn is-approve"
                                   disabled={isBusy}
                                   onClick={() =>
                                     void handleAdminPatch(entry.id, {
+                                      status: 'approved',
                                       reply: replyDrafts[entry.id] ?? '',
                                     })
                                   }
                                 >
-                                  保存回复
+                                  {t('gb.adminApprove', '通过并展示')}
                                 </button>
-                                <button
-                                  type="button"
-                                  className="guestbook-action-btn"
-                                  disabled={isBusy}
-                                  onClick={() => void handleAdminPatch(entry.id, { status: 'pending' })}
-                                >
-                                  撤回待审
-                                </button>
-                              </>
-                            )}
-                            <button
-                              type="button"
-                              className="guestbook-action-btn is-danger"
-                              disabled={isBusy}
-                              onClick={() => void handleAdminDelete(entry.id)}
-                            >
-                              删除
-                            </button>
+                              ) : (
+                                <>
+                                  <button
+                                    type="button"
+                                    className="guestbook-action-btn"
+                                    disabled={isBusy}
+                                    onClick={() =>
+                                      void handleAdminPatch(entry.id, {
+                                        reply: replyDrafts[entry.id] ?? '',
+                                      })
+                                    }
+                                  >
+                                    {t('gb.adminSaveReply', '保存回复')}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="guestbook-action-btn"
+                                    disabled={isBusy}
+                                    onClick={() =>
+                                      void handleAdminPatch(entry.id, { status: 'pending' })
+                                    }
+                                  >
+                                    {t('gb.adminUnpublish', '撤回待审')}
+                                  </button>
+                                </>
+                              )}
+                              <button
+                                type="button"
+                                className="guestbook-action-btn is-danger"
+                                disabled={isBusy}
+                                onClick={() => void handleAdminDelete(entry.id)}
+                              >
+                                {t('gb.adminDelete', '删除')}
+                              </button>
+                            </div>
                           </div>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ol>
-              )}
-            </div>
-          )}
-        </section>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                )}
+              </div>
+            )}
+          </section>
+        </div>
       )}
     </div>
   );

@@ -1,9 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { TouchEvent } from 'react';
+import { useLang } from '../i18n/useLang';
 
 interface LightboxItem {
   src: string;
   title: string;
+  titleEn?: string;
   caption: string;
+  captionEn?: string;
 }
 
 interface LightboxState {
@@ -11,9 +15,32 @@ interface LightboxState {
   index: number;
 }
 
+const FOCUSABLE_SELECTOR =
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 export default function LightboxModal() {
+  const { t, isEn } = useLang();
   const [state, setState] = useState<LightboxState | null>(null);
   const [zoomed, setZoomed] = useState(false);
+
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+
+  const isOpen = state !== null;
+
+  const close = useCallback(() => {
+    setState(null);
+    setZoomed(false);
+    const trigger = triggerRef.current;
+    triggerRef.current = null;
+    if (trigger && document.contains(trigger)) {
+      window.requestAnimationFrame(() => {
+        trigger.focus({ preventScroll: true });
+      });
+    }
+  }, []);
 
   const step = useCallback((delta: number) => {
     setZoomed(false);
@@ -26,22 +53,30 @@ export default function LightboxModal() {
 
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
-      const target = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-lightbox-src]') : null;
+      const target =
+        event.target instanceof Element
+          ? event.target.closest<HTMLElement>('[data-lightbox-src]')
+          : null;
       if (!target) return;
       const src = target.dataset.lightboxSrc;
       if (!src) return;
       event.preventDefault();
       setZoomed(false);
+      triggerRef.current = target;
 
       const group = target.dataset.lightboxGroup;
       if (group) {
         const nodes = Array.from(
-          document.querySelectorAll<HTMLElement>(`[data-lightbox-group="${group}"][data-lightbox-src]`)
+          document.querySelectorAll<HTMLElement>(
+            `[data-lightbox-group="${group}"][data-lightbox-src]`
+          )
         ).filter((el) => !el.closest('[hidden]'));
         const items: LightboxItem[] = nodes.map((el) => ({
           src: el.dataset.lightboxSrc || '',
           title: el.dataset.lightboxTitle || '',
+          titleEn: el.dataset.lightboxTitleEn || '',
           caption: el.dataset.lightboxCaption || '',
+          captionEn: el.dataset.lightboxCaptionEn || '',
         }));
         const index = Math.max(0, nodes.indexOf(target));
         setState({ items, index });
@@ -51,7 +86,9 @@ export default function LightboxModal() {
             {
               src,
               title: target.dataset.lightboxTitle || '',
+              titleEn: target.dataset.lightboxTitleEn || '',
               caption: target.dataset.lightboxCaption || '',
+              captionEn: target.dataset.lightboxCaptionEn || '',
             },
           ],
           index: 0,
@@ -59,49 +96,129 @@ export default function LightboxModal() {
       }
     };
 
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setState(null);
-      if (event.key === 'ArrowRight') step(1);
-      if (event.key === 'ArrowLeft') step(-1);
-    };
-
     document.addEventListener('click', onClick);
-    window.addEventListener('keydown', onKeyDown);
     return () => {
       document.removeEventListener('click', onClick);
-      window.removeEventListener('keydown', onKeyDown);
     };
-  }, [step]);
+  }, []);
 
   useEffect(() => {
-    document.body.style.overflow = state ? 'hidden' : '';
+    if (!isOpen) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        close();
+        return;
+      }
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        step(1);
+        return;
+      }
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        step(-1);
+        return;
+      }
+      if (event.key === 'Tab') {
+        const dialog = dialogRef.current;
+        if (!dialog) return;
+        const focusables = Array.from(
+          dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+        ).filter((el) => el.offsetParent !== null);
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement as HTMLElement | null;
+
+        if (event.shiftKey) {
+          if (!active || active === first || !dialog.contains(active)) {
+            event.preventDefault();
+            last.focus();
+          }
+        } else if (!active || active === last || !dialog.contains(active)) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isOpen, close, step]);
+
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+      window.requestAnimationFrame(() => {
+        closeBtnRef.current?.focus();
+      });
+    } else {
+      document.body.style.overflow = '';
+    }
     return () => {
       document.body.style.overflow = '';
     };
-  }, [state]);
+  }, [isOpen]);
+
+  const handleTouchStart = (e: TouchEvent<HTMLDivElement>) => {
+    if (zoomed || e.touches.length !== 1) {
+      touchStartRef.current = null;
+      return;
+    }
+    const touch = e.touches[0];
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+  };
+
+  const handleTouchEnd = (e: TouchEvent<HTMLDivElement>) => {
+    if (zoomed || !touchStartRef.current || !state || state.items.length <= 1) {
+      touchStartRef.current = null;
+      return;
+    }
+    const touch = e.changedTouches[0];
+    if (!touch) return;
+    const dx = touch.clientX - touchStartRef.current.x;
+    const dy = touch.clientY - touchStartRef.current.y;
+    touchStartRef.current = null;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+      step(dx < 0 ? 1 : -1);
+    }
+  };
 
   if (!state) return null;
   const item = state.items[state.index];
   if (!item) return null;
+
   const hasMultiple = state.items.length > 1;
+  const displayTitle = (isEn && item.titleEn ? item.titleEn : item.title) || t('lightbox.preview');
+  const displayCaption = isEn && item.captionEn ? item.captionEn : item.caption;
+  const counterText = t('lightbox.counter', '{current} / {total}')
+    .replace('{current}', String(state.index + 1))
+    .replace('{total}', String(state.items.length));
 
   return (
     <div
+      ref={dialogRef}
       className="lightbox-backdrop"
       role="dialog"
       aria-modal="true"
-      aria-label={item.title || '图片预览'}
+      aria-label={displayTitle}
       onClick={(e) => {
-        if (e.target === e.currentTarget) setState(null);
+        if (e.target === e.currentTarget) close();
       }}
     >
       <div className="lightbox-bar">
         <div className="lightbox-text">
           <strong>
-            {item.title}
-            {hasMultiple && <em className="lightbox-counter tabular"> ({state.index + 1} / {state.items.length})</em>}
+            {displayTitle}
+            {hasMultiple && (
+              <em className="lightbox-counter tabular"> ({counterText})</em>
+            )}
           </strong>
-          {item.caption && <span>{item.caption}</span>}
+          {displayCaption && <span>{displayCaption}</span>}
         </div>
         <div className="lightbox-actions">
           {hasMultiple && (
@@ -110,17 +227,17 @@ export default function LightboxModal() {
                 type="button"
                 className="lightbox-btn"
                 onClick={() => step(-1)}
-                aria-label="上一张"
+                aria-label={t('lightbox.prev')}
               >
-                上一张
+                {t('lightbox.prev')}
               </button>
               <button
                 type="button"
                 className="lightbox-btn"
                 onClick={() => step(1)}
-                aria-label="下一张"
+                aria-label={t('lightbox.next')}
               >
-                下一张
+                {t('lightbox.next')}
               </button>
             </>
           )}
@@ -128,23 +245,29 @@ export default function LightboxModal() {
             type="button"
             className="lightbox-btn"
             onClick={() => setZoomed((z) => !z)}
-            aria-label={zoomed ? '恢复适配尺寸' : '放大查看细节'}
+            aria-label={zoomed ? t('lightbox.zoomOutAria') : t('lightbox.zoomInAria')}
           >
-            {zoomed ? '适配' : '放大'}
+            {zoomed ? t('lightbox.zoomOut') : t('lightbox.zoomIn')}
           </button>
           <button
+            ref={closeBtnRef}
             type="button"
             className="lightbox-btn"
-            onClick={() => setState(null)}
-            aria-label="关闭大图预览"
+            onClick={close}
+            aria-label={t('lightbox.closeAria')}
           >
-            关闭
+            {t('lightbox.close')}
           </button>
         </div>
       </div>
 
-      <div className={`lightbox-stage ${zoomed ? 'is-zoomed' : ''}`} onClick={() => setZoomed((z) => !z)}>
-        <img src={item.src} alt={item.title} draggable={false} />
+      <div
+        className={`lightbox-stage ${zoomed ? 'is-zoomed' : ''}`}
+        onClick={() => setZoomed((z) => !z)}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+      >
+        <img src={item.src} alt={displayTitle} draggable={false} />
       </div>
     </div>
   );

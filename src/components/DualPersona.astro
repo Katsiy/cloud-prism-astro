@@ -1,26 +1,36 @@
 ---
-import PaletteStrip from './PaletteStrip';
-import { OFFICIAL_PALETTE, MEDIA } from '../data/site';
+import { MEDIA } from '../data/site';
 
 const refThumb = MEDIA.images['ref-sheet-thumb'];
-const personaPhoto = MEDIA.images['fursuit-flower'];
+const refFull = MEDIA.images['ref-sheet'];
+const personaPhoto = MEDIA.images['fursuit-peek'];
+const personaPhotoFull = MEDIA.images['fursuit-peek-full'];
 ---
 
 <section id="persona" class="section persona-section" aria-labelledby="persona-title">
-  <div class="container">
+  <div class="container container-editorial">
     <header class="section-head reveal">
       <div class="section-heading-group">
         <h2 id="persona-title" data-i18n="persona.title">角色档案</h2>
-        <span class="section-en" data-i18n="persona.sub" aria-hidden="true">Archive</span>
       </div>
-      <a class="section-more-link" href="/card" data-i18n="persona.cardCta">查看完整名片 →</a>
+      <a class="section-more-link" href="/card" data-i18n="persona.cardCta">完整名片 →</a>
     </header>
 
     <div class="persona-grid">
       <div class="persona-left reveal">
         <figure class="persona-sheet">
           <div class="dream-frame-wrap">
-            <div class="persona-frame">
+            <button
+              type="button"
+              class="persona-frame persona-ref-btn art-mat-frame"
+              data-lightbox-group="persona"
+              data-lightbox-src={refFull.src}
+              data-lightbox-title="设定三视图"
+              data-lightbox-title-en="Character Reference Sheet"
+              data-lightbox-caption="Character reference sheet preview"
+              data-lightbox-caption-en="Katsiy full character turnaround reference sheet"
+              aria-label="在灯箱中查看角色设定三视图"
+            >
               <img
                 src={refThumb.src}
                 alt="Character reference sheet preview"
@@ -29,25 +39,34 @@ const personaPhoto = MEDIA.images['fursuit-flower'];
                 loading="lazy"
                 decoding="async"
               />
-            </div>
+            </button>
           </div>
           <figcaption class="figure-note">
             <strong data-i18n="persona.refTitle">设定三视图</strong>
-            <span data-i18n="persona.refNote">画师可私信索取原图。</span>
           </figcaption>
         </figure>
 
         <div class="persona-copy">
-          <h3 data-i18n="persona.heading">徜徉云间，跨越次元。</h3>
+          <h3 data-i18n="persona.heading">你好，欢迎来到云棱镜。</h3>
           <p data-i18n="persona.bio">
-            Welcome to Cloud Prism — a serene dual-theme personal site template built with Astro 5 and React 19. Swap in your own story, palette, photography, and artworks in minutes.
+            普通人一个，平时喜欢唱歌、拍照、打游戏和找好吃的，偶尔直播，也爱折腾点自己想做的小东西。
           </p>
         </div>
       </div>
 
       <div class="persona-story reveal" style="--reveal-delay: 80ms;">
         <div class="dream-frame-wrap">
-          <div class="persona-frame persona-photo">
+          <button
+            type="button"
+            class="persona-frame persona-photo"
+            data-lightbox-group="persona"
+            data-lightbox-src={personaPhotoFull.src}
+            data-lightbox-title="寻觅瞬间"
+            data-lightbox-title-en="Peek Around"
+            data-lightbox-caption="2026.06 · 青岛 · 墨兽居"
+            data-lightbox-caption-en="2026.06 · Qingdao · Moshouju"
+            aria-label="Open featured photo in lightbox"
+          >
             <img
               src={personaPhoto.src}
               alt="Featured portrait placeholder"
@@ -56,7 +75,7 @@ const personaPhoto = MEDIA.images['fursuit-flower'];
               loading="lazy"
               decoding="async"
             />
-          </div>
+          </button>
         </div>
 
         <dl class="persona-facts">
@@ -75,26 +94,23 @@ const personaPhoto = MEDIA.images['fursuit-flower'];
         </dl>
       </div>
     </div>
-
-    <div class="reveal">
-      <PaletteStrip client:visible swatches={OFFICIAL_PALETTE} />
-    </div>
   </div>
 </section>
 
 <style>
   .persona-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr);
     gap: clamp(24px, 3.6vw, 48px);
-    align-items: start;
-    margin-bottom: clamp(44px, 6vw, 68px);
+    align-items: stretch;
   }
 
-  .persona-left {
-    display: grid;
-    gap: 24px;
-    align-content: start;
+  .persona-left,
+  .persona-story {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 22px;
   }
 
   .persona-sheet {
@@ -111,20 +127,29 @@ const personaPhoto = MEDIA.images['fursuit-flower'];
     background: var(--bg-surface-solid);
     overflow: hidden;
     text-align: left;
-    box-shadow: var(--shadow-soft), inset 0 1px 0 var(--rim-highlight);
-    transition: transform 240ms var(--ease-out), box-shadow 240ms var(--ease-out), border-color 240ms var(--ease-out);
+    box-shadow: var(--shadow-soft);
+    transition:
+      transform 220ms var(--ease-out),
+      box-shadow 220ms var(--ease-out),
+      border-color 220ms var(--ease-out);
+  }
+
+  .persona-ref-btn {
+    padding: 10px;
+    background: var(--art-mat-bg);
   }
 
   .persona-frame:hover {
-    transform: translateY(-4px);
-    border-color: var(--accent-azure-bright);
+    transform: translateY(-2px);
+    border-color: var(--accent-azure);
     box-shadow: var(--shadow-lift);
   }
 
   .persona-frame img {
     width: 100%;
     height: auto;
-    transition: transform 320ms var(--ease-out);
+    border-radius: var(--radius-sm);
+    transition: transform 300ms var(--ease-out);
   }
 
   .persona-frame:hover img {
@@ -137,7 +162,7 @@ const personaPhoto = MEDIA.images['fursuit-flower'];
     align-items: baseline;
     justify-content: space-between;
     gap: 6px 16px;
-    padding-top: 14px;
+    padding-top: 12px;
     font-size: var(--text-sm);
     color: var(--text-secondary);
   }
@@ -147,24 +172,25 @@ const personaPhoto = MEDIA.images['fursuit-flower'];
     font-weight: 600;
   }
 
-  .persona-story {
-    display: grid;
-    gap: 24px;
-  }
-
   .persona-photo {
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 16 / 10.5;
   }
 
   .persona-photo img {
     width: 100%;
     height: 100%;
+    border-radius: 0;
     object-fit: cover;
-    object-position: 45% 24%;
+    object-position: 56% 26%;
+  }
+
+  .persona-copy {
+    padding-top: 16px;
+    border-top: 1px solid var(--border-subtle);
   }
 
   .persona-copy h3 {
-    margin: 0 0 10px;
+    margin: 0 0 8px;
     font-size: var(--text-body);
     font-weight: 700;
     color: var(--text-primary);
@@ -180,8 +206,8 @@ const personaPhoto = MEDIA.images['fursuit-flower'];
   .persona-facts {
     margin: 0;
     display: grid;
-    gap: 12px;
-    padding-top: 18px;
+    gap: 10px;
+    padding-top: 16px;
     border-top: 1px solid var(--border-subtle);
   }
 
@@ -203,147 +229,13 @@ const personaPhoto = MEDIA.images['fursuit-flower'];
     font-weight: 500;
   }
 
-  /* Official 10-color palette interactive strip */
-  .persona-section :global(.palette-workshop) {
-    padding-top: 28px;
-    border-top: 1px solid var(--border-subtle);
-  }
-
-  .persona-section :global(.palette-bar-head) {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 16px 28px;
-    margin-bottom: 20px;
-  }
-
-  .persona-section :global(.palette-bar-head h3) {
-    margin: 0 0 4px;
-    font-size: var(--text-body);
-    font-weight: 700;
-    color: var(--text-primary);
-  }
-
-  .persona-section :global(.palette-bar-head p) {
-    margin: 0;
-    font-size: var(--text-sm);
-    color: var(--text-secondary);
-  }
-
-  .persona-section :global(.palette-readout) {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-    font-size: var(--text-sm);
-    color: var(--text-secondary);
-  }
-
-  .persona-section :global(.palette-dot) {
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    border: 1px solid var(--border-strong);
-    flex-shrink: 0;
-  }
-
-  .persona-section :global(.palette-readout strong) {
-    color: var(--text-primary);
-  }
-
-  .persona-section :global(.palette-hex) {
-    color: var(--accent-azure);
-    font-weight: 600;
-  }
-
-  .persona-section :global(.palette-strip) {
-    display: flex;
-    width: 100%;
-    min-height: 92px;
-    border-radius: var(--radius-md);
-    overflow: hidden;
-    border: 1px solid var(--border-strong);
-    box-shadow: var(--shadow-soft);
-  }
-
-  .persona-section :global(.swatch-tile) {
-    flex: 1 1 0;
-    min-width: 0;
-    border: 0;
-    padding: 12px 10px;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    align-items: flex-start;
-    gap: 2px;
-    color: #ffffff;
-    text-align: left;
-    transition: flex-grow 240ms var(--ease-out), filter 180ms var(--ease-out);
-  }
-
-  .persona-section :global(.swatch-tile.is-light) {
-    color: #152136;
-  }
-
-  .persona-section :global(.swatch-tile:hover),
-  .persona-section :global(.swatch-tile:focus-visible),
-  .persona-section :global(.swatch-tile.is-selected) {
-    flex-grow: 2.1;
-  }
-
-  .persona-section :global(.swatch-label) {
-    font-size: var(--text-sm);
-    font-weight: 600;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 100%;
-    opacity: 0;
-    transition: opacity 180ms var(--ease-out);
-  }
-
-  .persona-section :global(.swatch-code) {
-    font-size: var(--text-sm);
-    font-weight: 500;
-    white-space: nowrap;
-    opacity: 0;
-    transition: opacity 180ms var(--ease-out);
-  }
-
-  .persona-section :global(.swatch-tile:hover .swatch-label),
-  .persona-section :global(.swatch-tile:hover .swatch-code),
-  .persona-section :global(.swatch-tile:focus-visible .swatch-label),
-  .persona-section :global(.swatch-tile:focus-visible .swatch-code),
-  .persona-section :global(.swatch-tile.is-selected .swatch-label),
-  .persona-section :global(.swatch-tile.is-selected .swatch-code) {
-    opacity: 1;
-  }
-
   @media (max-width: 960px) {
     .persona-grid {
       grid-template-columns: 1fr;
     }
 
-    .persona-section :global(.palette-strip) {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      min-height: 0;
-    }
-
-    .persona-section :global(.swatch-tile) {
-      min-height: 68px;
-    }
-
-    .persona-section :global(.swatch-label),
-    .persona-section :global(.swatch-code) {
-      opacity: 1;
-    }
-  }
-
-  @media (max-width: 560px) {
-    .persona-section :global(.palette-strip) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .persona-photo {
+      aspect-ratio: 4 / 3;
     }
   }
 </style>

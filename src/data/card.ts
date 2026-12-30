@@ -39,28 +39,39 @@ export type DeviceIconType =
 
 export interface CardDeviceEntry {
   name: string;
+  nameEn?: string;
   main: boolean;
   notes: string[];
+  notesEn?: string[];
 }
 
 export interface CardDeviceItem {
   icon: DeviceIconType;
   category: string;
+  categoryEn?: string;
   entries: CardDeviceEntry[];
 }
 
 export interface CardSkillItem {
   name: string;
+  nameEn?: string;
   level: 'proficient' | 'enthusiast' | 'amateur';
+  levelKey?: string;
   levelLabel: string;
 }
 
 export interface CardInterestBar {
   name: string;
+  nameEn?: string;
   label: string;
   pct: number;
   tone: 'prism' | 'azure' | 'gold' | 'slate';
 }
+
+export const DEVICE_LEGEND_SYMBOLS = {
+  main: 'blossom',
+  secondary: '○',
+} as const;
 
 export const PROFILE_CARD = {
   avatar: MEDIA.images['connect-avatar'],

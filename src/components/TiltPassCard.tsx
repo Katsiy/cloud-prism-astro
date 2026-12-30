@@ -1,27 +1,43 @@
 import { useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
+import { useLang } from '../i18n/useLang';
 
 interface Props {
   title: string;
+  titleEn?: string;
   subtitle: string;
+  subtitleEn?: string;
   spec: string;
+  specEn?: string;
   src: string;
   width: number;
   height: number;
   orientation: 'portrait' | 'landscape';
+  lightboxGroup?: string;
 }
 
 export default function TiltPassCard({
   title,
+  titleEn,
   subtitle,
+  subtitleEn,
   spec,
+  specEn,
   src,
   width,
   height,
   orientation,
+  lightboxGroup = 'merch',
 }: Props) {
-  const cardRef = useRef<HTMLDivElement | null>(null);
+  const { isEn } = useLang();
+  const cardRef = useRef<HTMLButtonElement | null>(null);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
+
+  const displayTitle = isEn && titleEn ? titleEn : title;
+  const displaySubtitle = isEn && subtitleEn ? subtitleEn : subtitle;
+  const displaySpec = isEn && specEn ? specEn : spec;
+  const captionZh = `${subtitle} · ${spec}`;
+  const captionEn = `${subtitleEn || subtitle} · ${specEn || spec}`;
 
   const updateFromClient = (clientX: number, clientY: number) => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -39,11 +55,11 @@ export default function TiltPassCard({
     });
   };
 
-  const handleMove = (e: PointerEvent<HTMLDivElement>) => {
+  const handleMove = (e: PointerEvent<HTMLButtonElement>) => {
     updateFromClient(e.clientX, e.clientY);
   };
 
-  const handleDown = (e: PointerEvent<HTMLDivElement>) => {
+  const handleDown = (e: PointerEvent<HTMLButtonElement>) => {
     updateFromClient(e.clientX, e.clientY);
   };
 
@@ -55,10 +71,11 @@ export default function TiltPassCard({
   const bandPos = 18 + tilt.gx * 0.64;
 
   return (
-    <article className={`echo-merch-item echo-merch-${orientation}`}>
+    <article className={`echo-merch-item echo-merch-${orientation} glass-surface`}>
       <div className="tilt-stage">
-        <div
+        <button
           ref={cardRef}
+          type="button"
           className={`tilt-card ${tilt.active ? 'is-active' : ''}`}
           style={{
             transform: `perspective(920px) rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg) scale(${tilt.active ? 1.028 : 1})`,
@@ -69,12 +86,22 @@ export default function TiltPassCard({
           onPointerUp={handleLeave}
           onPointerCancel={handleLeave}
           onPointerLeave={handleLeave}
-          role="img"
-          aria-label={`${title}，${subtitle}`}
+          onBlur={handleLeave}
+          data-lightbox-group={lightboxGroup}
+          data-lightbox-src={src}
+          data-lightbox-title={title}
+          data-lightbox-title-en={titleEn || title}
+          data-lightbox-caption={captionZh}
+          data-lightbox-caption-en={captionEn}
+          aria-label={
+            isEn
+              ? `Preview ${displayTitle} in lightbox`
+              : `在灯箱中预览周边「${displayTitle}」`
+          }
         >
           <img
             src={src}
-            alt={`${title}，${subtitle}`}
+            alt={`${displayTitle}，${displaySubtitle}`}
             width={width}
             height={height}
             loading="lazy"
@@ -84,7 +111,7 @@ export default function TiltPassCard({
           <span
             className="holo-sheen"
             style={{
-              opacity: tilt.active ? 0.62 : 0,
+              opacity: tilt.active ? 0.6 : 0,
               WebkitMaskImage: `url(${src})`,
               maskImage: `url(${src})`,
               WebkitMaskSize: '100% 100%',
@@ -98,13 +125,13 @@ export default function TiltPassCard({
             }}
             aria-hidden="true"
           />
-        </div>
+        </button>
       </div>
 
       <div className="echo-merch-copy">
-        <h3>{title}</h3>
-        <p>{subtitle}</p>
-        <span className="echo-merch-spec">{spec}</span>
+        <h3>{displayTitle}</h3>
+        <p>{displaySubtitle}</p>
+        <span className="echo-merch-spec">{displaySpec}</span>
       </div>
     </article>
   );

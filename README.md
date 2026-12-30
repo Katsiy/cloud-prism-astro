@@ -10,23 +10,25 @@ A serene, dual-theme personal website template built with **Astro 5 + React 19 +
 
 ---
 
-## ✨ Features / 核心特性
+## ✨ Features / 核心特性 (v2.0)
 
-- **Dual Theme & View Transitions / 双主题与切屏动效**
-  - *Daylight (晴云昼)* & *Starlight (星夜梦)* palettes powered by CSS custom properties (`src/styles/tokens.css`).
+- **Vista Silk Aurora + Crystal Prism Background / 双层极光与晶格棱镜背景**
+  - Layer 0: 0.5x DPR WebGL silky **Vista Aurora** shader (Day 100% / Night 43%, zero harsh beams).
+  - Layer 1: 5-stop iridescent dynamic triangulated **Crystal Prism** mesh with diamond intersection glints and adaptive 60fps/30fps loop (`PrismClouds.astro`).
+- **Dual Theme, Fluent Quartz Acrylic & View Transitions / 双主题、石英亚克力与切屏动效**
+  - *Daylight (晴云昼)* & *Starlight (星夜梦)* palettes with **WCAG AA** contrast calibration and **44px** mobile touch targets (`src/styles/tokens.css`, `src/styles/global.css`).
   - Circular **View Transition** reveal on theme switch + soft drifting **Cloud Curtain** page transition.
 - **Interactive Visual Components / 交互视觉组件**
-  - `PrismClouds.astro`: Low-poly prismatic floating clouds canvas (supports mouse & touch).
   - `TiltPassCard.tsx`: 3D holographic foil tilt card (supports mouse & touch).
   - `PaletteStrip.tsx`: Interactive character / brand color palette strip with click-to-copy hex.
   - `LightboxModal.tsx`: Responsive photography lightbox with keyboard navigation.
   - `CopyFieldButton.tsx` / `CopyQQButton.tsx`: One-click copy helpers.
   - `BackToTop.astro` & `CursorHalo.astro`.
 - **Zero-Flash 4-Language Switcher / 四语言零闪烁切换**
-  - `zh-CN` / `zh-TW` / `ja` / `en` persisted in `localStorage` and applied before first paint.
+  - `zh-CN` / `zh-TW` / `ja` / `en` persisted in `localStorage` and applied before first paint, plus `src/i18n/useLang.ts` React hook.
   - In English mode, primary headings and secondary subtitles automatically swap places.
-- **Complete Page Templates / 完整页面模板**
-  - `/` Home, `/card` Profile Card (with pure-line device silhouettes & interest bars), `/creations` Creations (Open Source + GitHub Activity + Videos + 3D Cards), `/photography`, `/gallery`, `/articles` + `/articles/[slug]`, `/friends`, `/guestbook`, and `/404`.
+- **Complete Page Templates / 完整页面模板（12 个路由）**
+  - `/` Home (editorial rhythm with varied section widths), `/card` Profile Card (pass-dossier & numbered editorial layout with pure-line device silhouettes & interest bars), `/creations` Creations (Open Source + GitHub Activity + Videos + 3D Cards), `/photography`, `/gallery`, `/articles` + `/articles/[slug]`, `/friends`, `/guestbook`, `/credits` (acknowledgements & colophon), and `/404`.
 - **Cloudflare Free Backend & Tooling / Cloudflare 零成本后端与工具链**
   - **D1 Moderated Guestbook**: `migrations/0001_guestbook.sql`, `functions/api/guestbook.ts`, `functions/api/guestbook/admin.ts` (honeypot spam trap, IP rate limit, SHA-256 timing-safe bearer auth, jittered anti-brute-force delay, optional `IP_HASH_SALT`).
   - **GitHub Activity Edge Proxy**: `functions/api/github-activity.ts` + `GithubActivityCard.tsx` (configurable username via `SITE.githubUser` or `GITHUB_USERNAME` env var).

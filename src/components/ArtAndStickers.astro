@@ -2,7 +2,7 @@
 import { ART_HIGHLIGHTS, MEDIA } from '../data/site';
 
 const featuredArts = ART_HIGHLIGHTS.slice(0, 4);
-const featuredStickers = MEDIA.stickers.slice(0, 6);
+const allStickers = MEDIA.stickers;
 ---
 
 <section id="gallery" class="section gallery-section" aria-labelledby="gallery-title">
@@ -10,18 +10,24 @@ const featuredStickers = MEDIA.stickers.slice(0, 6);
     <header class="section-head reveal">
       <div class="section-heading-group">
         <h2 id="gallery-title" data-i18n="gallery.title">稿件展示</h2>
-        <span class="section-en" data-i18n="gallery.sub" aria-hidden="true">Gallery</span>
       </div>
-      <p data-i18n="gallery.desc">二十余位画师的作品精选。</p>
       <a class="section-more-link" href="/gallery" data-i18n="gallery.more">查看全部稿件 →</a>
     </header>
 
     <div class="art-grid">
       {
         featuredArts.map((art, idx) => (
-          <figure class="art-card reveal" style={`--reveal-delay: ${idx * 70}ms;`}>
+          <figure class="art-card reveal" style={`--reveal-delay: ${idx * 60}ms;`}>
             <div class="dream-frame-wrap">
-              <div class={`art-frame ${art.contain ? 'is-contain' : ''}`}>
+              <button
+                type="button"
+                class={`art-frame ${art.contain ? 'is-contain art-mat-frame' : ''}`}
+                data-lightbox-group="home-art"
+                data-lightbox-src={art.fullSrc}
+                data-lightbox-title={art.artist}
+                data-lightbox-title-en={art.artistEn || art.artist}
+                aria-label={`在灯箱中预览稿件「${art.artist}」`}
+              >
                 <img
                   src={art.src}
                   alt={art.artist}
@@ -30,42 +36,58 @@ const featuredStickers = MEDIA.stickers.slice(0, 6);
                   loading="lazy"
                   decoding="async"
                 />
-              </div>
+              </button>
             </div>
             <figcaption class="art-meta">
-              <h3>{art.artist}</h3>
+              <h3>
+                <span class="i18n-zh">{art.artist}</span>
+                <span class="i18n-en">{art.artistEn || art.artist}</span>
+              </h3>
             </figcaption>
           </figure>
         ))
       }
     </div>
 
-    <div class="sticker-shelf reveal">
-      <div class="sticker-head">
-        <h3 data-i18n="gallery.stickersTitle">表情包 · 示例合集</h3>
-        <p data-i18n="gallery.stickersDesc">可在此展示表情包或贴纸素材。</p>
+    <div class="sticker-panel glass-surface reveal">
+      <div class="sticker-panel-head">
+        <div>
+          <h3 data-i18n="gallery.stickersTitle">表情包 · 示例合集</h3>
+          <p data-i18n="gallery.stickersDesc">可在此展示表情包或贴纸素材。</p>
+        </div>
+        <span class="sticker-count tabular">
+          <span class="i18n-zh">{allStickers.length} 枚表情</span>
+          <span class="i18n-en">{allStickers.length} Stickers</span>
+        </span>
       </div>
 
-      <div class="sticker-grid">
+      <div class="sticker-panel-grid">
         {
-          featuredStickers.map((sticker, idx) => (
-            <div class="sticker-cell reveal" style={`--reveal-delay: ${idx * 35}ms;`}>
-              <img src={sticker.src} alt={`Sticker: ${sticker.label}`} width="160" height="160" loading="lazy" decoding="async" />
+          allStickers.map((sticker, idx) => (
+            <button
+              type="button"
+              class="sticker-cell reveal"
+              style={`--reveal-delay: ${idx * 30}ms;`}
+              data-lightbox-group="home-stickers"
+              data-lightbox-src={sticker.src}
+              data-lightbox-title={`表情包 · ${sticker.label}`}
+              data-lightbox-title-en={`Sticker · ${sticker.label}`}
+              data-lightbox-caption="Sample Sticker Pack"
+              data-lightbox-caption-en="Illustrated by Guigui · Vol. 1"
+              aria-label={`在灯箱中预览表情包「${sticker.label}」`}
+            >
+              <img
+                src={sticker.src}
+                alt={`Sticker: ${sticker.label}`}
+                width="160"
+                height="160"
+                loading="lazy"
+                decoding="async"
+              />
               <span>{sticker.label}</span>
-            </div>
+            </button>
           ))
         }
-      </div>
-
-      <div class="sticker-v2-teaser reveal">
-        <div class="sticker-v2-left">
-          <span class="sticker-v2-star" aria-hidden="true">✦</span>
-          <div>
-            <h4 data-i18n="gallery.stickersV2Title">更多表情包 · 敬请期待</h4>
-            <p data-i18n="gallery.stickersV2Desc">全新一批日常表情正在绘制筹备中，敬请期待。</p>
-          </div>
-        </div>
-        <span class="sticker-v2-badge">Coming Soon</span>
       </div>
     </div>
   </div>
@@ -75,9 +97,9 @@ const featuredStickers = MEDIA.stickers.slice(0, 6);
   .art-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: clamp(18px, 2.2vw, 26px);
+    gap: clamp(16px, 2vw, 24px);
     align-items: start;
-    margin-bottom: clamp(48px, 6vw, 72px);
+    margin-bottom: clamp(32px, 4.5vw, 52px);
   }
 
   .art-card {
@@ -95,42 +117,43 @@ const featuredStickers = MEDIA.stickers.slice(0, 6);
     border-radius: var(--radius-md);
     background: var(--bg-surface-solid);
     overflow: hidden;
-    aspect-ratio: 4 / 4.3;
-    box-shadow: var(--shadow-soft), inset 0 1px 0 var(--rim-highlight);
-    transition: transform 240ms var(--ease-out), box-shadow 240ms var(--ease-out), border-color 240ms var(--ease-out);
+    aspect-ratio: 4 / 4.2;
+    box-shadow: var(--shadow-soft);
+    transition:
+      transform 220ms var(--ease-out),
+      border-color 220ms var(--ease-out),
+      box-shadow 220ms var(--ease-out);
   }
 
   .art-frame.is-contain {
-    padding: 16px;
-    background:
-      radial-gradient(circle at 30% 25%, var(--accent-azure-soft), transparent 62%),
-      radial-gradient(circle at 75% 80%, var(--accent-gold-soft), transparent 62%),
-      var(--bg-surface-solid);
+    padding: 14px;
+    background: var(--art-mat-bg);
   }
 
   .art-frame:hover {
-    transform: translateY(-4px);
-    border-color: rgba(139, 210, 255, 0.72);
+    transform: translateY(-2px);
+    border-color: var(--accent-azure);
+    box-shadow: var(--shadow-lift);
   }
 
   .art-frame img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 360ms var(--ease-out);
+    transition: transform 320ms var(--ease-out);
   }
 
   .art-frame.is-contain img {
     object-fit: contain;
-    filter: drop-shadow(0 12px 22px rgba(20, 42, 82, 0.14));
+    border-radius: var(--radius-sm);
   }
 
   .art-frame:hover img {
-    transform: scale(1.035);
+    transform: scale(1.03);
   }
 
   .art-meta {
-    padding-top: 12px;
+    padding-top: 10px;
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -138,42 +161,49 @@ const featuredStickers = MEDIA.stickers.slice(0, 6);
 
   .art-meta h3 {
     margin: 0;
-    font-size: var(--text-body);
+    font-size: var(--text-sm);
     font-weight: 600;
     color: var(--text-primary);
   }
 
-  .sticker-shelf {
-    padding-top: 32px;
-    border-top: 1px solid var(--border-subtle);
+  .sticker-panel {
+    padding: clamp(20px, 2.8vw, 30px);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--glass-border);
   }
 
-  .sticker-head {
+  .sticker-panel-head {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 8px 24px;
-    margin-bottom: 22px;
+    gap: 6px 24px;
+    margin-bottom: 20px;
   }
 
-  .sticker-head h3 {
-    margin: 0;
-    font-size: var(--text-body);
+  .sticker-panel-head h3 {
+    margin: 0 0 4px;
+    font-family: var(--font-display);
+    font-size: clamp(1.12rem, 1.5vw, 1.28rem);
     font-weight: 700;
     color: var(--text-primary);
   }
 
-  .sticker-head p {
+  .sticker-panel-head p {
     margin: 0;
     font-size: var(--text-sm);
     color: var(--text-secondary);
   }
 
-  .sticker-grid {
+  .sticker-count {
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+  }
+
+  .sticker-panel-grid {
     display: grid;
     grid-template-columns: repeat(8, minmax(0, 1fr));
-    gap: 14px;
+    gap: 12px;
   }
 
   .sticker-cell {
@@ -181,97 +211,43 @@ const featuredStickers = MEDIA.stickers.slice(0, 6);
     flex-direction: column;
     align-items: center;
     gap: 8px;
-    padding: 14px 10px 12px;
+    padding: 12px 8px 10px;
     border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-sm);
-    background: var(--bg-surface);
-    box-shadow: inset 0 1px 0 var(--rim-highlight);
-    transition: transform 200ms var(--ease-out), border-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
+    border-radius: var(--radius-md);
+    background: var(--bg-inner-glass);
+    transition:
+      transform 180ms var(--ease-out),
+      border-color 180ms var(--ease-out),
+      background-color 180ms var(--ease-out);
   }
 
   .sticker-cell:hover {
-    transform: translateY(-4px);
-    border-color: var(--accent-gold-bright);
-    box-shadow:
-      0 0 22px rgba(108, 192, 245, 0.24),
-      0 0 22px rgba(245, 196, 81, 0.2),
-      var(--shadow-soft);
+    transform: translateY(-2px);
+    border-color: var(--accent-azure);
   }
 
   .sticker-cell img {
-    width: 78px;
-    height: 78px;
+    width: 72px;
+    height: 72px;
     object-fit: contain;
   }
 
   .sticker-cell span {
-    font-size: var(--text-sm);
+    font-size: var(--text-xs);
     font-weight: 500;
     color: var(--text-secondary);
   }
 
-  .sticker-v2-teaser {
-    margin-top: 20px;
-    padding: 16px 20px;
-    border-radius: var(--radius-md);
-    border: 1px dashed rgba(132, 197, 240, 0.36);
-    background: var(--bg-surface-solid);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px 20px;
+  .i18n-en {
+    display: none;
   }
 
-  .sticker-v2-left {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+  :global(html[data-lang='en']) .i18n-zh {
+    display: none;
   }
 
-  .sticker-v2-star {
-    width: 32px;
-    height: 32px;
-    border-radius: 10px;
-    display: grid;
-    place-items: center;
-    background: var(--accent-gold-soft);
-    color: var(--accent-gold-bright);
-    font-size: 0.95rem;
-    flex-shrink: 0;
-  }
-
-  :global(html[data-theme='day']) .sticker-v2-star {
-    color: var(--accent-gold);
-  }
-
-  .sticker-v2-left h4 {
-    margin: 0 0 2px;
-    font-size: 0.95rem;
-    font-weight: 600;
-    color: var(--text-primary);
-  }
-
-  .sticker-v2-left p {
-    margin: 0;
-    font-size: 0.8rem;
-    color: var(--text-muted);
-  }
-
-  .sticker-v2-badge {
-    padding: 5px 14px;
-    border-radius: 999px;
-    border: 1px solid rgba(232, 173, 54, 0.38);
-    background: var(--accent-gold-soft);
-    color: var(--accent-gold-bright);
-    font-size: 0.76rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  :global(html[data-theme='day']) .sticker-v2-badge {
-    color: var(--accent-gold);
+  :global(html[data-lang='en']) .i18n-en {
+    display: inline;
   }
 
   @media (max-width: 1024px) {
@@ -279,7 +255,7 @@ const featuredStickers = MEDIA.stickers.slice(0, 6);
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .sticker-grid {
+    .sticker-panel-grid {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
@@ -288,12 +264,12 @@ const featuredStickers = MEDIA.stickers.slice(0, 6);
     .art-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
-      margin-bottom: 36px;
+      margin-bottom: 28px;
     }
 
     .art-frame {
       aspect-ratio: 1 / 1;
-      border-radius: 14px;
+      border-radius: var(--radius-md);
     }
 
     .art-frame.is-contain {
@@ -305,10 +281,15 @@ const featuredStickers = MEDIA.stickers.slice(0, 6);
     }
 
     .art-meta h3 {
-      font-size: 0.84rem;
+      font-size: 0.82rem;
+      line-height: 1.35;
     }
 
-    .sticker-grid {
+    .sticker-panel {
+      padding: 16px 12px;
+    }
+
+    .sticker-panel-grid {
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 8px;
     }
@@ -324,7 +305,7 @@ const featuredStickers = MEDIA.stickers.slice(0, 6);
     }
 
     .sticker-cell span {
-      font-size: 0.72rem;
+      font-size: 0.75rem;
     }
   }
 </style>

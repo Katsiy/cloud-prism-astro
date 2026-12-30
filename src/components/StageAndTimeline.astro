@@ -1,18 +1,16 @@
 ---
-import { COMMISSION_PHOTOS, VIDEO_WORKS, TIMELINE, MEDIA } from '../data/site';
+import { COMMISSION_PHOTOS, VIDEO_WORKS, MEDIA } from '../data/site';
 
 const lixiangCover = MEDIA.images['video-lixiang'];
 const featuredComm = COMMISSION_PHOTOS.filter((p) => p.featured).slice(0, 3);
 ---
 
 <section id="stage" class="section stage-section" aria-labelledby="stage-title">
-  <div class="container">
+  <div class="container container-editorial">
     <header class="section-head reveal">
       <div class="section-heading-group">
-        <h2 id="stage-title" data-i18n="stage.title">作品与足迹</h2>
-        <span class="section-en" data-i18n="stage.sub" aria-hidden="true">Works & Milestones</span>
+        <h2 id="stage-title" data-i18n="stage.title">拍过与做过</h2>
       </div>
-      <p data-i18n="stage.desc">镜头里的片刻与这些年的轨迹。</p>
     </header>
 
     <!-- Commissioned Fursuit Photography Gallery (Curated 3-pick strip) -->
@@ -20,7 +18,7 @@ const featuredComm = COMMISSION_PHOTOS.filter((p) => p.featured).slice(0, 3);
       <div class="comm-head reveal">
         <div>
           <h3 data-i18n="stage.commTitle">摄影客片</h3>
-          <p data-i18n="stage.commDesc">Curated portrait &amp; event photography samples</p>
+          <p data-i18n="stage.commDesc">Curated photography samples</p>
         </div>
         <a class="section-more-link" href="/photography" data-i18n="stage.commMore">摄影档案 →</a>
       </div>
@@ -28,16 +26,18 @@ const featuredComm = COMMISSION_PHOTOS.filter((p) => p.featured).slice(0, 3);
       <div class="comm-grid">
         {
           featuredComm.map((photo, idx) => (
-            <figure class="comm-card reveal" style={`--reveal-delay: ${(idx % 3) * 75}ms;`}>
+            <figure class="comm-card reveal" style={`--reveal-delay: ${(idx % 3) * 65}ms;`}>
               <div class="dream-frame-wrap">
                 <button
                   type="button"
                   class="comm-frame"
                   data-lightbox-group="commission"
                   data-lightbox-src={photo.fullSrc}
-                  data-lightbox-title={`摄影客片 · ${photo.subject}`}
+                  data-lightbox-title={`摄影客片 · ${photo.title}`}
+                  data-lightbox-title-en={`Commission · ${photo.titleEn || photo.title}`}
                   data-lightbox-caption={`${photo.date} · Sample Photography`}
-                  aria-label={`放大查看客片：${photo.subject}`}
+                  data-lightbox-caption-en={`${photo.date} · Sample Photography`}
+                  aria-label={`在灯箱中预览摄影客片「${photo.title}」`}
                 >
                   <img
                     src={photo.src}
@@ -51,14 +51,16 @@ const featuredComm = COMMISSION_PHOTOS.filter((p) => p.featured).slice(0, 3);
                 </button>
               </div>
               <figcaption class="comm-caption">
-                <strong>{photo.subject}</strong>
+                <strong>
+                  <span class="i18n-zh">{photo.title}</span>
+                  <span class="i18n-en">{photo.titleEn || photo.title}</span>
+                </strong>
                 <time class="tabular">{photo.date}</time>
               </figcaption>
             </figure>
           ))
         }
       </div>
-
     </div>
 
     <!-- Video Works -->
@@ -84,25 +86,37 @@ const featuredComm = COMMISSION_PHOTOS.filter((p) => p.featured).slice(0, 3);
             </a>
           </div>
           <figcaption>
-            <strong>与『狸想』的邂逅</strong>
-            <span>第一人称展后群像混剪 · 前往哔哩哔哩观看</span>
+            <strong data-i18n="creations.videoLeadTitle">与『狸想』的邂逅</strong>
+            <span data-i18n="creations.videoLeadSub">哔哩哔哩观看 ↗</span>
           </figcaption>
         </figure>
       </div>
 
-      <div class="stage-works-col">
+      <div class="stage-works-col glass-surface reveal">
         <ul class="works-list">
           {
             VIDEO_WORKS.map((work, idx) => (
-              <li class="work-row reveal" style={`--reveal-delay: ${idx * 70}ms;`}>
+              <li class="work-row reveal" style={`--reveal-delay: ${idx * 55}ms;`}>
                 <a href={work.href} target="_blank" rel="noopener noreferrer" class="work-link">
                   <div class="work-main">
-                    <h3>{work.title}</h3>
-                    <p>{work.note}</p>
+                    <h4>
+                      <span class="i18n-zh">{work.title}</span>
+                      <span class="i18n-en">{work.titleEn || work.title}</span>
+                    </h4>
+                    <p>
+                      <span class="i18n-zh">{work.note}</span>
+                      <span class="i18n-en">{work.noteEn || work.note}</span>
+                    </p>
                   </div>
                   <div class="work-aside">
-                    <span class="work-cat">{work.category}</span>
-                    <strong class="tabular">{work.views}</strong>
+                    <span class="work-cat">
+                      <span class="i18n-zh">{work.category}</span>
+                      <span class="i18n-en">{work.categoryEn || work.category}</span>
+                    </span>
+                    <strong class="tabular">
+                      <span class="i18n-zh">{work.views}</span>
+                      <span class="i18n-en">{work.viewsEn || work.views}</span>
+                    </strong>
                   </div>
                 </a>
               </li>
@@ -111,81 +125,12 @@ const featuredComm = COMMISSION_PHOTOS.filter((p) => p.featured).slice(0, 3);
         </ul>
       </div>
     </div>
-
-    <!-- 2022 - 2026 Timeline -->
-    <div class="timeline-block" aria-labelledby="timeline-title">
-      <div class="timeline-head reveal">
-        <h3 id="timeline-title" data-i18n="stage.timelineTitle">轨迹时间线</h3>
-        <p data-i18n="stage.timelineDesc">从 2022 至今的几个节点。</p>
-      </div>
-
-      <ol class="timeline-rail">
-        {
-          TIMELINE.map((step, idx) => (
-            <li class="timeline-node reveal" style={`--reveal-delay: ${idx * 70}ms;`}>
-              <div class="dream-frame-wrap">
-                <div class="timeline-thumb">
-                  <img
-                    src={step.image}
-                    alt={`${step.year} ${step.title}，${step.summary}`}
-                    width={step.width}
-                    height={step.height}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-              </div>
-              <div class="timeline-copy">
-                <time class="tabular">{step.year}</time>
-                <h4>{step.title}</h4>
-                <p>{step.summary}</p>
-              </div>
-            </li>
-          ))
-        }
-      </ol>
-    </div>
   </div>
 </section>
 
-<script is:inline>
-  (() => {
-    const bindCommToggle = () => {
-      const btn = document.getElementById('comm-toggle-btn');
-      const panel = document.getElementById('comm-more-panel');
-      if (!btn || !panel || btn.dataset.bound === 'true') return;
-      btn.dataset.bound = 'true';
-      const total = btn.textContent?.match(/\d+/)?.[0] || '14';
-      btn.addEventListener('click', () => {
-        const expanding = panel.hasAttribute('hidden');
-        if (expanding) {
-          panel.removeAttribute('hidden');
-          btn.setAttribute('aria-expanded', 'true');
-          btn.textContent = '收起部分客片';
-          panel.querySelectorAll('.comm-card').forEach((card, i) => {
-            card.classList.remove('is-filter-enter');
-            void card.offsetWidth;
-            card.style.animationDelay = `${Math.min(i * 28, 180)}ms`;
-            card.classList.add('is-filter-enter');
-          });
-        } else {
-          panel.setAttribute('hidden', '');
-          btn.setAttribute('aria-expanded', 'false');
-          btn.textContent = `展开全部 ${total} 张客片`;
-        }
-      });
-    };
-    bindCommToggle();
-    if (!window.__katsiyCommToggleBound) {
-      window.__katsiyCommToggleBound = true;
-      document.addEventListener('astro:page-load', bindCommToggle);
-    }
-  })();
-</script>
-
 <style>
   .comm-block {
-    margin-bottom: clamp(52px, 6.5vw, 84px);
+    margin-bottom: clamp(44px, 5.5vw, 68px);
   }
 
   .comm-head {
@@ -194,12 +139,13 @@ const featuredComm = COMMISSION_PHOTOS.filter((p) => p.featured).slice(0, 3);
     align-items: flex-end;
     justify-content: space-between;
     gap: 14px 24px;
-    margin-bottom: 24px;
+    margin-bottom: 20px;
   }
 
   .comm-head h3 {
     margin: 0 0 4px;
-    font-size: var(--text-body);
+    font-family: var(--font-display);
+    font-size: clamp(1.12rem, 1.5vw, 1.28rem);
     font-weight: 700;
     color: var(--text-primary);
   }
@@ -210,47 +156,10 @@ const featuredComm = COMMISSION_PHOTOS.filter((p) => p.featured).slice(0, 3);
     color: var(--text-secondary);
   }
 
-  .comm-toggle-btn {
-    min-height: 40px;
-    padding: 0 18px;
-    border-radius: 999px;
-    border: 1px solid var(--border-strong);
-    background: var(--bg-surface);
-    color: var(--text-primary);
-    font-size: var(--text-sm);
-    font-weight: 600;
-    transition: transform 180ms var(--ease-out), border-color 180ms var(--ease-out), background-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
-  }
-
-  .comm-toggle-btn:hover {
-    transform: translateY(-1px);
-    border-color: var(--accent-azure);
-    background: var(--accent-azure-soft);
-    box-shadow: 0 8px 22px var(--accent-azure-glow);
-  }
-
-  .comm-toggle-btn:active {
-    transform: scale(0.97);
-  }
-
   .comm-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(18px, 2.2vw, 26px);
-  }
-
-  .comm-grid-2 {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(18px, 2.2vw, 26px);
-  }
-
-  .comm-more-panel[hidden] {
-    display: none;
-  }
-
-  .comm-more-row {
-    margin-top: clamp(20px, 2.5vw, 28px);
+    gap: clamp(16px, 2vw, 24px);
   }
 
   .comm-card {
@@ -267,35 +176,35 @@ const featuredComm = COMMISSION_PHOTOS.filter((p) => p.featured).slice(0, 3);
     background: var(--bg-surface-solid);
     overflow: hidden;
     aspect-ratio: 3 / 2;
-    box-shadow: var(--shadow-soft), inset 0 1px 0 var(--rim-highlight);
-    transition: transform 240ms var(--ease-out), border-color 240ms var(--ease-out), box-shadow 240ms var(--ease-out);
-  }
-
-  .comm-frame.is-portrait {
-    aspect-ratio: 3 / 4;
+    box-shadow: var(--shadow-soft);
+    transition:
+      transform 220ms var(--ease-out),
+      border-color 220ms var(--ease-out),
+      box-shadow 220ms var(--ease-out);
   }
 
   .comm-frame:hover {
-    transform: translateY(-4px);
-    border-color: rgba(139, 210, 255, 0.72);
+    transform: translateY(-2px);
+    border-color: var(--accent-azure);
+    box-shadow: var(--shadow-lift);
   }
 
   .comm-frame img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 380ms var(--ease-out);
+    transition: transform 360ms var(--ease-out);
   }
 
   .comm-frame:hover img {
-    transform: scale(1.035);
+    transform: scale(1.03);
   }
 
   .comm-caption {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
     padding-top: 10px;
     font-size: var(--text-sm);
   }
@@ -306,18 +215,18 @@ const featuredComm = COMMISSION_PHOTOS.filter((p) => p.featured).slice(0, 3);
   }
 
   .comm-caption time {
+    font-size: var(--text-xs);
     color: var(--text-muted);
   }
 
   /* Video Works */
   .stage-grid {
     display: grid;
-    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.2fr);
-    gap: clamp(28px, 4vw, 56px);
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.24fr);
+    gap: clamp(24px, 3.6vw, 44px);
     align-items: start;
-    padding-top: clamp(36px, 4.5vw, 56px);
+    padding-top: clamp(32px, 4vw, 48px);
     border-top: 1px solid var(--border-subtle);
-    margin-bottom: clamp(56px, 7vw, 88px);
   }
 
   .stage-video-cover {
@@ -329,20 +238,25 @@ const featuredComm = COMMISSION_PHOTOS.filter((p) => p.featured).slice(0, 3);
     border-radius: var(--radius-md);
     overflow: hidden;
     border: 1px solid var(--border-subtle);
-    box-shadow: var(--shadow-soft), inset 0 1px 0 var(--rim-highlight);
-    transition: transform 240ms var(--ease-out), box-shadow 240ms var(--ease-out), border-color 240ms var(--ease-out);
+    box-shadow: var(--shadow-soft);
+    transition:
+      transform 220ms var(--ease-out),
+      box-shadow 220ms var(--ease-out),
+      border-color 220ms var(--ease-out);
   }
 
   .stage-cover-link:hover {
-    transform: translateY(-4px);
-    border-color: rgba(139, 210, 255, 0.72);
+    transform: translateY(-2px);
+    border-color: var(--accent-azure);
+    box-shadow: var(--shadow-lift);
   }
 
   .stage-cover-link img {
     width: 100%;
     aspect-ratio: 4 / 3;
     object-fit: cover;
-    transition: transform 380ms var(--ease-out);
+    object-position: center 22%;
+    transition: transform 360ms var(--ease-out);
   }
 
   .stage-cover-link:hover img {
@@ -352,9 +266,8 @@ const featuredComm = COMMISSION_PHOTOS.filter((p) => p.featured).slice(0, 3);
   .stage-video-cover figcaption {
     padding-top: 12px;
     display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 4px 16px;
+    flex-direction: column;
+    gap: 4px;
     font-size: var(--text-sm);
     color: var(--text-secondary);
   }
@@ -363,36 +276,46 @@ const featuredComm = COMMISSION_PHOTOS.filter((p) => p.featured).slice(0, 3);
     color: var(--text-primary);
   }
 
+  .stage-works-col {
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--glass-border);
+    padding: 6px 10px;
+  }
+
   .works-list {
     list-style: none;
     margin: 0;
     padding: 0;
-    border-top: 1px solid var(--border-subtle);
   }
 
   .work-row {
     border-bottom: 1px solid var(--border-subtle);
   }
 
+  .work-row:last-child {
+    border-bottom: 0;
+  }
+
   .work-link {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: 12px 24px;
+    gap: 10px 20px;
     align-items: center;
-    padding: 20px 12px;
+    padding: 16px 10px;
     border-radius: var(--radius-sm);
-    transition: background-color 180ms var(--ease-out), transform 180ms var(--ease-out);
+    transition: background-color 160ms var(--ease-out), transform 160ms var(--ease-out);
   }
 
   .work-link:hover {
     background: var(--accent-azure-soft);
-    transform: translateX(4px);
+    transform: translateX(3px);
   }
 
-  .work-main h3 {
-    margin: 0 0 6px;
+  .work-main h4 {
+    margin: 0 0 4px;
     font-size: var(--text-body);
     font-weight: 700;
+    line-height: 1.4;
     color: var(--text-primary);
   }
 
@@ -412,156 +335,49 @@ const featuredComm = COMMISSION_PHOTOS.filter((p) => p.featured).slice(0, 3);
   }
 
   .work-cat {
-    font-size: var(--text-sm);
+    font-size: var(--text-xs);
     color: var(--text-muted);
   }
 
   .work-aside strong {
     font-size: var(--text-sm);
     font-weight: 700;
-    color: var(--accent-gold);
-  }
-
-  /* Timeline */
-  .timeline-block {
-    padding-top: 40px;
-    border-top: 1px solid var(--border-subtle);
-  }
-
-  .timeline-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 8px 24px;
-    margin-bottom: 28px;
-  }
-
-  .timeline-head h3 {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: var(--text-h2);
-    font-weight: 700;
-    color: var(--text-primary);
-  }
-
-  .timeline-head p {
-    margin: 0;
-    font-size: var(--text-body);
-    color: var(--text-secondary);
-  }
-
-  .timeline-rail {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 18px;
-  }
-
-  .timeline-node {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  .timeline-thumb {
-    display: block;
-    width: 100%;
-    padding: 0;
-    border-radius: var(--radius-sm);
-    overflow: hidden;
-    aspect-ratio: 4 / 3;
-    background: var(--bg-subtle);
-    border: 1px solid var(--border-subtle);
-    transition: transform 240ms var(--ease-out), border-color 240ms var(--ease-out);
-  }
-
-  .timeline-thumb:hover {
-    transform: translateY(-3px);
-    border-color: rgba(139, 210, 255, 0.72);
-  }
-
-  .timeline-thumb img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-    transition: transform 360ms var(--ease-out);
-  }
-
-  .timeline-thumb:hover img {
-    transform: scale(1.04);
-  }
-
-  .timeline-copy time {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-family: var(--font-display);
-    font-size: var(--text-body);
-    font-weight: 700;
     color: var(--accent-azure);
-    margin-bottom: 4px;
   }
 
-  .timeline-copy time::before {
-    content: '';
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #84c5f0;
-    box-shadow: 0 0 8px var(--accent-azure-glow);
+  .i18n-en {
+    display: none;
   }
 
-  .timeline-copy h4 {
-    margin: 0 0 6px;
-    font-size: var(--text-body);
-    font-weight: 700;
-    color: var(--text-primary);
+  :global(html[data-lang='en']) .i18n-zh {
+    display: none;
   }
 
-  .timeline-copy p {
-    margin: 0;
-    font-size: var(--text-sm);
-    color: var(--text-secondary);
+  :global(html[data-lang='en']) .i18n-en {
+    display: inline;
   }
 
   @media (max-width: 960px) {
-    .comm-grid,
-    .comm-grid-2 {
+    .comm-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
     }
 
+    .comm-grid > :last-child {
+      grid-column: span 2;
+    }
+
     .comm-frame {
-      border-radius: 14px;
+      border-radius: var(--radius-md);
     }
 
     .comm-caption {
-      padding-top: 7px;
-      font-size: 0.8rem;
+      padding-top: 8px;
+      font-size: 0.82rem;
     }
 
     .stage-grid {
       grid-template-columns: 1fr;
-    }
-  }
-
-  @media (max-width: 860px) {
-    .timeline-rail {
-      grid-template-columns: 1fr;
-      gap: 22px;
-      padding-left: 20px;
-      border-left: 2px solid var(--border-strong);
-    }
-
-    .timeline-node {
-      display: grid;
-      grid-template-columns: 120px minmax(0, 1fr);
-      align-items: center;
-      gap: 16px;
     }
   }
 
@@ -571,13 +387,10 @@ const featuredComm = COMMISSION_PHOTOS.filter((p) => p.featured).slice(0, 3);
     }
 
     .work-aside {
-      align-items: flex-start;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
       text-align: left;
-    }
-
-    .timeline-node {
-      grid-template-columns: 92px minmax(0, 1fr);
-      gap: 14px;
     }
   }
 </style>

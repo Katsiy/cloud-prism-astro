@@ -12,9 +12,7 @@ const sideItems = [companion, featuredPortrait].filter(Boolean);
     <header class="section-head reveal">
       <div class="section-heading-group">
         <h2 id="fursuit-title" data-i18n="fursuit.title">兽装摄影</h2>
-        <span class="section-en" data-i18n="fursuit.sub" aria-hidden="true">Fursuit Photography</span>
       </div>
-      <p data-i18n="fursuit.desc">Featured photography series.</p>
       <a class="section-more-link" href="/photography" data-i18n="fursuit.more">查看全部摄影 →</a>
     </header>
 
@@ -26,13 +24,15 @@ const sideItems = [companion, featuredPortrait].filter(Boolean);
             class="photo-frame frame-lead"
             data-lightbox-group="fursuit"
             data-lightbox-src={lead.fullSrc}
-            data-lightbox-title={lead.title}
+            data-lightbox-title="兽装摄影"
+            data-lightbox-title-en="Fursuit Photography"
             data-lightbox-caption={lead.date}
-            aria-label={`放大查看：${lead.title}`}
+            data-lightbox-caption-en={lead.locationEn || lead.date}
+            aria-label={`在灯箱中预览兽装摄影作品（${lead.date}）`}
           >
             <img
               src={lead.src}
-              alt={`${lead.title}，${lead.date}`}
+              alt={`Featured photo, ${lead.date}`}
               width={lead.width}
               height={lead.height}
               style={`object-position: ${lead.objectPosition};`}
@@ -42,27 +42,31 @@ const sideItems = [companion, featuredPortrait].filter(Boolean);
           </button>
         </div>
         <figcaption class="photo-caption">
-          <h3>{lead.title}</h3>
-          <time class="tabular">{lead.date}</time>
+          <time class="tabular">
+            <span class="i18n-zh">{lead.date}</span>
+            <span class="i18n-en">{lead.locationEn || lead.date}</span>
+          </time>
         </figcaption>
       </figure>
 
       {
         sideItems.map((item, idx) => (
-          <figure class="photo-card reveal" style={`--reveal-delay: ${(idx + 1) * 80}ms;`}>
+          <figure class="photo-card reveal" style={`--reveal-delay: ${(idx + 1) * 70}ms;`}>
             <div class="dream-frame-wrap">
               <button
                 type="button"
                 class="photo-frame frame-side"
                 data-lightbox-group="fursuit"
                 data-lightbox-src={item.fullSrc}
-                data-lightbox-title={item.title}
+                data-lightbox-title="兽装摄影"
+                data-lightbox-title-en="Fursuit Photography"
                 data-lightbox-caption={item.date}
-                aria-label={`放大查看：${item.title}`}
+                data-lightbox-caption-en={item.locationEn || item.date}
+                aria-label={`在灯箱中预览兽装摄影作品（${item.date}）`}
               >
                 <img
                   src={item.src}
-                  alt={`${item.title}，${item.date}`}
+                  alt={`Featured photo, ${item.date}`}
                   width={item.width}
                   height={item.height}
                   style={`object-position: ${item.objectPosition};`}
@@ -72,8 +76,10 @@ const sideItems = [companion, featuredPortrait].filter(Boolean);
               </button>
             </div>
             <figcaption class="photo-caption">
-              <h3>{item.title}</h3>
-              <time class="tabular">{item.date}</time>
+              <time class="tabular">
+                <span class="i18n-zh">{item.date}</span>
+                <span class="i18n-en">{item.locationEn || item.date}</span>
+              </time>
             </figcaption>
           </figure>
         ))
@@ -83,10 +89,11 @@ const sideItems = [companion, featuredPortrait].filter(Boolean);
 </section>
 
 <style>
+  /* Exact geometric alignment: 1.8 / (3/2) === 1.0 / (5/6) === 1.2 -> 0px bottom mismatch */
   .fursuit-compact-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.85fr) minmax(0, 0.85fr);
-    gap: clamp(16px, 2.2vw, 26px);
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(16px, 2vw, 24px);
     align-items: start;
   }
 
@@ -103,14 +110,16 @@ const sideItems = [companion, featuredPortrait].filter(Boolean);
     border-radius: var(--radius-md);
     background: var(--bg-surface-solid);
     overflow: hidden;
-    cursor: zoom-in;
-    box-shadow: var(--shadow-soft), inset 0 1px 0 var(--rim-highlight);
-    transition: transform 260ms var(--ease-out), box-shadow 260ms var(--ease-out), border-color 260ms var(--ease-out);
+    box-shadow: var(--shadow-soft);
+    transition:
+      transform 220ms var(--ease-out),
+      box-shadow 220ms var(--ease-out),
+      border-color 220ms var(--ease-out);
   }
 
   .photo-frame:hover {
-    transform: translateY(-4px);
-    border-color: var(--accent-azure-bright);
+    transform: translateY(-2px);
+    border-color: var(--accent-azure);
     box-shadow: var(--shadow-lift);
   }
 
@@ -118,40 +127,47 @@ const sideItems = [companion, featuredPortrait].filter(Boolean);
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 420ms var(--ease-out);
+    transition: transform 360ms var(--ease-out);
   }
 
   .photo-frame:hover img {
-    transform: scale(1.035);
+    transform: scale(1.03);
   }
 
   .frame-lead {
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 3 / 2;
   }
 
   .frame-side {
-    aspect-ratio: 4 / 4.7;
+    aspect-ratio: 5 / 6;
   }
 
   .photo-caption {
     display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 10px;
-    padding-top: 10px;
-  }
-
-  .photo-caption h3 {
-    margin: 0;
-    font-size: var(--text-sm);
-    font-weight: 700;
-    color: var(--text-primary);
+    align-items: center;
+    padding-top: 9px;
   }
 
   .photo-caption time {
     font-size: 0.78rem;
     color: var(--text-muted);
+    line-height: 1.4;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  .i18n-en {
+    display: none;
+  }
+
+  :global(html[data-lang='en']) .i18n-zh {
+    display: none;
+  }
+
+  :global(html[data-lang='en']) .i18n-en {
+    display: inline;
   }
 
   @media (max-width: 860px) {
@@ -165,11 +181,19 @@ const sideItems = [companion, featuredPortrait].filter(Boolean);
     }
 
     .frame-lead {
-      aspect-ratio: 16 / 9.5;
+      aspect-ratio: 16 / 10;
     }
 
     .frame-side {
       aspect-ratio: 4 / 5;
+    }
+
+    .photo-caption {
+      padding-top: 7px;
+    }
+
+    .photo-caption time {
+      font-size: 0.75rem;
     }
   }
 </style>

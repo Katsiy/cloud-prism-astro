@@ -8,6 +8,7 @@ import { SITE } from '../data/site';
 
 <BaseLayout
   title={`页面走失在云间 · ${SITE.siteName}`}
+  titleKey="title.404"
   description="这片云后面没有路了，回首页看看吧。"
 >
   <CursorHalo />
@@ -15,24 +16,18 @@ import { SITE } from '../data/site';
 
   <main id="main" class="not-found-main">
     <section class="container not-found-wrap" aria-labelledby="nf-title">
-      <div class="not-found-card reveal is-visible">
-        <p class="nf-eyebrow">
-          <span aria-hidden="true">✦</span>
-          <span>LOST IN THE CLOUDS · 404</span>
-          <span aria-hidden="true">✦</span>
-        </p>
-
+      <div class="not-found-card glass-surface reveal is-visible">
         <div class="nf-code tabular" aria-hidden="true">404</div>
 
-        <h1 class="nf-title" id="nf-title">铃声飘远了，这里什么也没有</h1>
-        <p class="nf-desc">
+        <h1 class="nf-title" id="nf-title" data-i18n="nf.title">铃声飘远了，这里什么也没有</h1>
+        <p class="nf-desc" data-i18n="nf.desc">
           你访问的链接可能已经失效，或者这片云后面本来就没有路。顺着风回到首页，或者去看看别处吧。
         </p>
 
         <div class="nf-actions">
-          <a class="btn-primary" href="/">回到首页</a>
-          <a class="section-more-link" href="/photography">摄影档案 →</a>
-          <a class="section-more-link" href="/gallery">稿件展示 →</a>
+          <a class="btn-primary" href="/" data-i18n="nf.homeBtn">回到首页</a>
+          <a class="section-more-link" href="/photography" data-i18n="nf.photoBtn">摄影档案 →</a>
+          <a class="section-more-link" href="/gallery" data-i18n="nf.galleryBtn">稿件展示 →</a>
         </div>
       </div>
     </section>
@@ -59,56 +54,36 @@ import { SITE } from '../data/site';
     position: relative;
     z-index: 6;
     width: min(640px, 100%);
-    padding: clamp(34px, 5vw, 56px) clamp(24px, 4.5vw, 48px);
+    padding: clamp(32px, 5vw, 52px) clamp(24px, 4.5vw, 44px);
     border-radius: var(--radius-lg);
-    border: 1px solid var(--border-subtle);
-    background: var(--bg-surface);
-    box-shadow: var(--shadow-lift), inset 0 1px 0 var(--rim-highlight);
+    border: 1px solid var(--glass-border);
     text-align: center;
-    overflow: hidden;
-  }
-
-  .not-found-card::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 16%;
-    right: 16%;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(132, 197, 240, 0.45), transparent);
   }
 
   .nf-eyebrow {
-    margin: 0 0 12px;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    font-family: var(--font-sans);
-    font-style: normal;
+    margin: 0 0 10px;
+    font-family: var(--font-mono);
     font-weight: 600;
-    font-size: 0.84rem;
+    font-size: 0.78rem;
     letter-spacing: 0.14em;
-    color: #84c5f0;
+    text-transform: uppercase;
+    color: var(--accent-azure);
   }
 
   .nf-code {
     font-family: var(--font-display);
-    font-size: clamp(4.6rem, 11vw, 7.2rem);
+    font-size: clamp(4.4rem, 10vw, 6.8rem);
     font-weight: 700;
-    line-height: 0.96;
+    line-height: 0.98;
     letter-spacing: 0.04em;
-    background: linear-gradient(135deg, var(--accent-azure) 0%, #98f2e8 48%, var(--accent-gold) 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    filter: drop-shadow(0 12px 26px var(--accent-azure-soft));
+    color: var(--accent-azure);
     margin-bottom: 14px;
   }
 
   .nf-title {
     margin: 0 0 12px;
     font-family: var(--font-display);
-    font-size: clamp(1.5rem, 2.8vw, 2.05rem);
+    font-size: clamp(1.45rem, 2.6vw, 1.95rem);
     font-weight: 700;
     color: var(--text-primary);
     text-wrap: balance;

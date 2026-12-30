@@ -1,0 +1,421 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CursorHalo from '../components/CursorHalo.astro';
+import Header from '../components/Header.astro';
+import ConnectFooter from '../components/ConnectFooter.astro';
+import { SITE } from '../data/site';
+
+interface CreditPerson {
+  name: string;
+  nameKey?: string;
+  handle?: string;
+  href?: string;
+  roleKey: string;
+  role: string;
+  noteKey: string;
+  note: string;
+}
+
+interface StackEntry {
+  name: string;
+  meta: string;
+  metaKey?: string;
+  href: string;
+  roleKey: string;
+  role: string;
+}
+
+const SPECIAL_THANKS: CreditPerson[] = [
+  {
+    name: 'Cloud Prism Theme',
+    href: 'https://github.com/Katsiy/cloud-prism-astro',
+    roleKey: 'credits.t1.role',
+    role: '主题模板',
+    noteKey: 'credits.t1.note',
+    note: '基于 Katsiy 开源的 Cloud Prism Astro（MIT-NC）双主题个人站模板构建。',
+  },
+  {
+    name: 'Design & Accessibility Contributors',
+    roleKey: 'credits.t2.role',
+    role: '设计启发',
+    noteKey: 'credits.t2.note',
+    note: '参考现代无衬线排版层级、WCAG AA 对比度与 44px 触控热区实践。',
+  },
+  {
+    name: 'Friends & Visitors',
+    nameKey: 'credits.t5.name',
+    roleKey: 'credits.t5.role',
+    role: '陪伴与交流',
+    noteKey: 'credits.t5.note',
+    note: '感谢每一位交换友链、留言或分享灵感的伙伴（可在 src/pages/credits.astro 自定义）。',
+  },
+];
+
+const OPEN_SOURCE: StackEntry[] = [
+  {
+    name: 'Astro 5',
+    meta: 'MIT',
+    href: 'https://astro.build',
+    roleKey: 'credits.oss.astro',
+    role: '静态站点框架与 ClientRouter 页面切换。',
+  },
+  {
+    name: 'React 19',
+    meta: 'MIT',
+    href: 'https://react.dev',
+    roleKey: 'credits.oss.react',
+    role: '3D 光学周边卡片、灯箱、留言板与 GitHub 活跃热力图交互组件。',
+  },
+  {
+    name: 'TypeScript 5.8',
+    meta: 'Apache-2.0',
+    href: 'https://www.typescriptlang.org',
+    roleKey: 'credits.oss.ts',
+    role: '全站数据结构与边缘 API 函数类型安全保障。',
+  },
+  {
+    name: 'Lucide Icons',
+    meta: 'ISC',
+    href: 'https://lucide.dev',
+    roleKey: 'credits.oss.lucide',
+    role: '简洁克制的界面基础图标集。',
+  },
+  {
+    name: 'Plus Jakarta Sans / Noto Sans SC / JetBrains Mono',
+    meta: 'OFL-1.1',
+    href: 'https://fonts.google.com',
+    roleKey: 'credits.oss.fonts',
+    role: '现代无衬线中英排版与等宽标尺字体（经 fonts.loli.net 镜像加载）。',
+  },
+  {
+    name: 'Cloudflare Pages, Functions & D1',
+    meta: '托管 / D1',
+    metaKey: 'credits.oss.cfMeta',
+    href: 'https://pages.cloudflare.com',
+    roleKey: 'credits.oss.cf',
+    role: '全球边缘托管、留言板 D1 数据库与无 Cookie 访问统计。',
+  },
+];
+---
+
+<BaseLayout
+  title={`鸣谢 · ${SITE.siteName}`}
+  titleKey="title.credits"
+  description="Acknowledgements and colophon for the open-source stack powering this site."
+>
+  <CursorHalo />
+  <Header solid={true} />
+
+  <main id="main" class="subpage-main">
+    <section class="page-hero" aria-labelledby="credits-page-title">
+      <div class="container container-editorial page-hero-inner">
+        <h1 class="page-hero-title" id="credits-page-title" data-i18n="credits.title">鸣谢</h1>
+        <p class="page-hero-desc" data-i18n="credits.desc">
+          这个站能一点点改到现在，多亏了不少人的意见、文章和开源工具。
+        </p>
+      </div>
+    </section>
+
+    <div class="container container-editorial subpage-body credits-colophon">
+      <!-- 1. Special Thanks: Editorial Typographic List -->
+      <section class="colophon-section reveal" aria-labelledby="thanks-heading">
+        <header class="colophon-head">
+          <div class="section-heading-group">
+            <h2 id="thanks-heading" data-i18n="credits.thanksTitle">特别鸣谢</h2>
+          </div>
+        </header>
+
+        <div class="prose-surface colophon-panel">
+          <ul class="thanks-list">
+            {
+              SPECIAL_THANKS.map((item) => (
+                <li class="thanks-row">
+                  <div class="thanks-who">
+                    {item.href ? (
+                      <h3 class="thanks-name">
+                        <a
+                          class="thanks-link"
+                          href={item.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <span>{item.name}</span>
+                          {item.handle && <span class="thanks-handle tabular">{item.handle}</span>}
+                          <span class="thanks-arrow" aria-hidden="true">↗</span>
+                        </a>
+                      </h3>
+                    ) : (
+                      <h3 class="thanks-name" data-i18n={item.nameKey}>
+                        {item.name}
+                      </h3>
+                    )}
+                    <span class="thanks-role" data-i18n={item.roleKey}>{item.role}</span>
+                  </div>
+                  <p class="thanks-note" data-i18n={item.noteKey}>{item.note}</p>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </section>
+
+      <!-- 2. Open Source & Infrastructure: Structured Spec List -->
+      <section class="colophon-section reveal" aria-labelledby="oss-heading">
+        <header class="colophon-head">
+          <div class="section-heading-group">
+            <h2 id="oss-heading" data-i18n="credits.ossTitle">开源项目与基础设施</h2>
+          </div>
+        </header>
+
+        <div class="prose-surface colophon-panel">
+          <div class="stack-table-head" aria-hidden="true">
+            <span data-i18n="credits.tableName">项目</span>
+            <span data-i18n="credits.tableRole">用途</span>
+            <span data-i18n="credits.tableMeta">协议 / 类型</span>
+          </div>
+          <ul class="stack-list">
+            {
+              OPEN_SOURCE.map((item) => (
+                <li class="stack-row">
+                  <div class="stack-name-col">
+                    <a
+                      class="stack-link"
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <span>{item.name}</span>
+                      <span class="stack-arrow" aria-hidden="true">↗</span>
+                    </a>
+                  </div>
+                  <p class="stack-role" data-i18n={item.roleKey}>{item.role}</p>
+                  <span class="stack-meta tabular" data-i18n={item.metaKey}>{item.meta}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <ConnectFooter showConnect={false} />
+</BaseLayout>
+
+<style>
+  .credits-colophon {
+    display: grid;
+    gap: clamp(36px, 5vw, 56px);
+    padding-bottom: clamp(64px, 8vw, 104px);
+  }
+
+  .colophon-head {
+    margin-bottom: clamp(14px, 2vw, 20px);
+  }
+
+  .colophon-head h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 2vw, 1.7rem);
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .colophon-panel {
+    padding: clamp(8px, 1.6vw, 16px) clamp(20px, 3vw, 32px);
+  }
+
+  /* 1. Editorial Thanks List */
+  .thanks-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .thanks-row {
+    display: grid;
+    grid-template-columns: minmax(220px, 0.9fr) minmax(0, 1.5fr);
+    gap: 8px 28px;
+    align-items: baseline;
+    padding-block: clamp(16px, 2.2vw, 22px);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .thanks-row:last-child {
+    border-bottom: 0;
+  }
+
+  .thanks-who {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .thanks-name {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.45;
+    color: var(--text-primary);
+  }
+
+  .thanks-link {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px;
+    color: var(--text-primary);
+    transition: color 160ms var(--ease-out);
+  }
+
+  .thanks-link:hover {
+    color: var(--accent-azure);
+  }
+
+  .thanks-handle {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--accent-azure);
+  }
+
+  .thanks-arrow {
+    font-size: 0.84rem;
+    color: var(--accent-azure);
+  }
+
+  .thanks-role {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .thanks-note {
+    margin: 0;
+    font-size: 0.94rem;
+    line-height: 1.72;
+    color: var(--text-secondary);
+  }
+
+  /* 2. Design Colophon Prose */
+  .colophon-copy {
+    display: grid;
+    gap: 14px;
+  }
+
+  .colophon-copy p {
+    margin: 0;
+    max-width: 66ch;
+    font-size: 0.96rem;
+    line-height: 1.78;
+    color: var(--text-secondary);
+  }
+
+  /* 3. Structured Stack Spec List */
+  .stack-table-head {
+    display: grid;
+    grid-template-columns: minmax(190px, 1fr) minmax(0, 1.65fr) 108px;
+    gap: 16px 24px;
+    padding: 10px 0 12px;
+    border-bottom: 1px solid var(--border-strong);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .stack-table-head > :last-child {
+    text-align: right;
+  }
+
+  .stack-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .stack-row {
+    display: grid;
+    grid-template-columns: minmax(190px, 1fr) minmax(0, 1.65fr) 108px;
+    gap: 8px 24px;
+    align-items: baseline;
+    padding-block: 15px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .stack-row:last-child {
+    border-bottom: 0;
+  }
+
+  .stack-name-col {
+    min-width: 0;
+  }
+
+  .stack-link {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 0.94rem;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--text-primary);
+    transition: color 160ms var(--ease-out);
+  }
+
+  .stack-link:hover {
+    color: var(--accent-azure);
+  }
+
+  .stack-arrow {
+    font-size: 0.8rem;
+    color: var(--accent-azure);
+    flex-shrink: 0;
+  }
+
+  .stack-role {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.66;
+    color: var(--text-secondary);
+  }
+
+  .stack-meta {
+    justify-self: end;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 760px) {
+    .thanks-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+    }
+
+    .stack-table-head {
+      display: none;
+    }
+
+    .stack-row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 6px 12px;
+    }
+
+    .stack-name-col {
+      grid-column: 1;
+    }
+
+    .stack-meta {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .stack-role {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

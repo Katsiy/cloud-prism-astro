@@ -13,8 +13,8 @@ const avatar = MEDIA.images['connect-avatar'];
 {
   showConnect && (
     <section id="connect" class="section connect-section" aria-labelledby="connect-title">
-      <div class="container">
-        <div class="connect-panel reveal">
+      <div class="container container-editorial">
+        <div class="connect-open glass-surface reveal">
           <div class="connect-identity">
             <img
               class="connect-avatar"
@@ -26,21 +26,24 @@ const avatar = MEDIA.images['connect-avatar'];
               decoding="async"
             />
             <div>
-              <h2 id="connect-title" data-i18n="connect.title">来扩列，或者只是坐坐</h2>
-              <p data-i18n="connect.desc">欢迎顺着这些入口找到我，不论是聊聊天，或是谈谈心。</p>
-              <a class="connect-card-link" href="/card" data-i18n="connect.cardBtn">打开名片页 →</a>
+              <h2 id="connect-title" data-i18n="connect.title">在这里找到我</h2>
+              <p data-i18n="connect.desc">扩列、约拍或者随便聊聊都可以，我很好说话的。</p>
+              <a class="connect-card-link" href="/card" data-i18n="connect.cardBtn">看看名片 →</a>
             </div>
           </div>
 
           <div class="connect-actions">
-            <CopyQQButton client:visible qq={SITE.qq} />
+            <CopyQQButton client:idle qq={SITE.qq} />
 
             <nav class="social-links" aria-label="社交平台链接">
               {
                 SITE.socials.map((social) => (
                   <a class="social-item" href={social.href} target="_blank" rel="noopener noreferrer">
                     <span class="social-row">
-                      <strong>{social.name}</strong>
+                      <strong>
+                        <span class="i18n-zh">{social.name}</span>
+                        <span class="i18n-en">{social.nameEn || social.name}</span>
+                      </strong>
                       <span class="social-arrow" aria-hidden="true">↗</span>
                     </span>
                     <span>{social.handle}</span>
@@ -71,57 +74,44 @@ const avatar = MEDIA.images['connect-avatar'];
       <a href="/articles" data-i18n="nav.articles">文章</a>
       <a href="/friends" data-i18n="nav.friends">友链</a>
       <a href="/guestbook" data-i18n="nav.guestbook">留言板</a>
+      <a href="/credits" data-i18n="nav.credits">鸣谢</a>
     </nav>
     <p class="footer-theme" data-i18n="site.themeCredit">Theme: Cloud Prism by Katsiy</p>
   </div>
 </footer>
 
 <style>
-  .connect-panel {
+  .connect-open {
     position: relative;
-    overflow: hidden;
     display: grid;
-    grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr);
-    gap: clamp(28px, 4vw, 56px);
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+    gap: clamp(24px, 3.6vw, 48px);
     align-items: center;
-    padding: clamp(30px, 4.5vw, 54px);
+    padding: clamp(24px, 3.2vw, 38px);
     border-radius: var(--radius-lg);
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    box-shadow: var(--shadow-lift), inset 0 1px 0 var(--rim-highlight);
-  }
-
-  .connect-panel::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 16%;
-    right: 16%;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(132, 197, 240, 0.45), transparent);
+    border: 1px solid var(--glass-border);
   }
 
   .connect-identity {
     display: flex;
     align-items: center;
-    gap: 24px;
+    gap: 22px;
   }
 
   .connect-avatar {
-    width: 96px;
-    height: 96px;
-    border-radius: 50%;
+    width: 88px;
+    height: 88px;
+    border-radius: var(--radius-full);
     object-fit: cover;
-    padding: 2.5px;
-    background: linear-gradient(135deg, #84c5f0 0%, #edd59a 100%);
-    box-shadow: 0 10px 26px var(--accent-azure-glow);
+    padding: 2px;
+    background: linear-gradient(135deg, var(--accent-azure-bright) 0%, var(--accent-gold-bright) 100%);
     flex-shrink: 0;
   }
 
   .connect-identity h2 {
     margin: 0 0 8px;
     font-family: var(--font-display);
-    font-size: clamp(1.55rem, 2.3vw, 2.05rem);
+    font-size: clamp(1.5rem, 2.2vw, 1.95rem);
     font-weight: 700;
     line-height: 1.2;
     text-wrap: balance;
@@ -131,7 +121,8 @@ const avatar = MEDIA.images['connect-avatar'];
   .connect-card-link {
     display: inline-flex;
     align-items: center;
-    margin-top: 10px;
+    min-height: 44px;
+    margin-top: 6px;
     font-size: var(--text-sm);
     font-weight: 600;
     color: var(--accent-azure);
@@ -154,15 +145,15 @@ const avatar = MEDIA.images['connect-avatar'];
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 20px;
+    gap: 18px;
   }
 
   .social-links {
     width: 100%;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-    padding-top: 16px;
+    gap: 10px;
+    padding-top: 14px;
     border-top: 1px solid var(--border-subtle);
   }
 
@@ -170,14 +161,15 @@ const avatar = MEDIA.images['connect-avatar'];
     display: flex;
     flex-direction: column;
     gap: 2px;
+    min-height: 44px;
     padding: 10px 12px;
     border-radius: var(--radius-sm);
-    transition: background-color 180ms var(--ease-out), transform 180ms var(--ease-out);
+    transition: background-color 160ms var(--ease-out), transform 160ms var(--ease-out);
   }
 
   .social-item:hover {
     background: var(--accent-azure-soft);
-    transform: translateY(-2px);
+    transform: translateY(-1px);
   }
 
   .social-row {
@@ -189,7 +181,7 @@ const avatar = MEDIA.images['connect-avatar'];
 
   .social-arrow {
     color: var(--accent-gold);
-    transition: transform 180ms var(--ease-out);
+    transition: transform 160ms var(--ease-out);
   }
 
   .social-item:hover .social-arrow {
@@ -203,19 +195,18 @@ const avatar = MEDIA.images['connect-avatar'];
   }
 
   .social-item span {
-    font-size: var(--text-sm);
+    font-size: var(--text-xs);
     color: var(--text-secondary);
     overflow-wrap: anywhere;
   }
 
   .site-footer {
     background: transparent;
-    padding-bottom: clamp(104px, 14vh, 148px);
+    padding-bottom: clamp(24px, 3vw, 40px);
   }
 
   .footer-inner {
-    max-width: var(--container-wide);
-    padding-block: 28px;
+    padding-block: 26px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -235,32 +226,43 @@ const avatar = MEDIA.images['connect-avatar'];
   }
 
   .footer-powered {
-    font-size: 0.78rem;
-    opacity: 0.82;
-  }
-
-  .footer-theme {
-    white-space: nowrap;
+    font-size: var(--text-xs);
+    opacity: 0.85;
   }
 
   .footer-nav {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px 20px;
+    gap: 6px 18px;
   }
 
   .footer-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
     color: var(--text-secondary);
-    transition: color 180ms var(--ease-out);
+    transition: color 160ms var(--ease-out);
   }
 
   .footer-nav a:hover {
     color: var(--accent-azure);
   }
 
+  .i18n-en {
+    display: none;
+  }
+
+  :global(html[data-lang='en']) .i18n-zh {
+    display: none;
+  }
+
+  :global(html[data-lang='en']) .i18n-en {
+    display: inline;
+  }
+
   @media (max-width: 900px) {
-    .connect-panel {
+    .connect-open {
       grid-template-columns: 1fr;
     }
   }

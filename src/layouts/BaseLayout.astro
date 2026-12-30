@@ -10,23 +10,26 @@ import { TRANSLATIONS, LANGUAGES } from '../i18n/translations';
 interface Props {
   title?: string;
   description?: string;
+  titleKey?: string;
 }
 
-const { title = SITE.title, description = SITE.description } = Astro.props;
+const { title = SITE.title, description = SITE.description, titleKey } = Astro.props;
+const pathname = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const isHome = pathname === '/' || pathname === '/index.html';
 const ogImagePath = MEDIA.images['og-cover']?.src ?? '/media/hero-poster.webp';
 const ogImage = Astro.site ? new URL(ogImagePath, Astro.site).toString() : ogImagePath;
 const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).toString() : undefined;
 ---
 
 <!doctype html>
-<html lang="zh-Hans" data-theme="day">
+<html lang="zh-Hans" data-theme="day" data-i18n-title={titleKey}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#f5f9ff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#080e1b" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f2f5fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b111e" media="(prefers-color-scheme: dark)" />
 
     <!-- Open Graph & Twitter Card -->
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
@@ -43,7 +46,7 @@ const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).toStri
     <meta name="twitter:image" content={ogImage} />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preload" as="image" href={MEDIA.images['hero-poster'].src} fetchpriority="high" />
+    {isHome && <link rel="preload" as="image" href={MEDIA.images['hero-poster'].src} fetchpriority="high" />}
 
     <!-- Non-blocking refined typography via China-accessible fonts.loli.net mirror -->
     <link rel="preconnect" href="https://fonts.loli.net" />
@@ -51,26 +54,37 @@ const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).toStri
     <link
       rel="preload"
       as="style"
-      href="https://fonts.loli.net/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      href="https://fonts.loli.net/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     />
     <link
-      href="https://fonts.loli.net/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      href="https://fonts.loli.net/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
       media="print"
       onload="this.media='all'"
     />
     <noscript>
       <link
-        href="https://fonts.loli.net/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        href="https://fonts.loli.net/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
         rel="stylesheet"
       />
     </noscript>
 
     <ClientRouter fallback="swap" />
 
-    <!-- Zero-flash theme & first-visit-only homepage intro pre-lock -->
+    <!-- Zero-flash theme (respecting prefers-color-scheme: dark), lang & first-visit homepage intro coordination -->
     <script is:inline>
       (() => {
+        const resolveInitialTheme = () => {
+          try {
+            const saved = localStorage.getItem('katsiy-theme');
+            if (saved === 'day' || saved === 'night') return saved;
+          } catch {}
+          if (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            return 'night';
+          }
+          return 'day';
+        };
+
         const applyInitialState = (
           doc = document,
           urlPath = window.location.pathname,
@@ -78,13 +92,8 @@ const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).toStri
           isClientSwap = false
         ) => {
           const root = doc.documentElement;
-          try {
-            const saved = localStorage.getItem('katsiy-theme');
-            const theme = saved === 'day' || saved === 'night' ? saved : 'day';
-            root.dataset.theme = theme;
-          } catch {
-            root.dataset.theme = 'day';
-          }
+          root.dataset.theme = resolveInitialTheme();
+
           try {
             const savedLang = localStorage.getItem('katsiy-lang');
             if (savedLang === 'zh-CN' || savedLang === 'zh-TW' || savedLang === 'ja' || savedLang === 'en') {
@@ -95,10 +104,14 @@ const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).toStri
           } catch {
             root.dataset.lang = 'zh-CN';
           }
+
           root.classList.add('js-ready');
+          root.classList.remove('drawer-open');
 
           const isHome = urlPath === '/' || urlPath === '/index.html';
-          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          const reduced =
+            typeof window.matchMedia === 'function' &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           let introSeen = false;
           try {
             introSeen = sessionStorage.getItem('katsiy-intro-seen') === '1';
@@ -133,9 +146,9 @@ const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).toStri
     </script>
   </head>
   <body>
-    <a class="sr-only" href="#main">跳至正文内容</a>
+    <a class="skip-link" href="#main" data-i18n="common.skipToMain">跳至正文内容</a>
 
-    <!-- Soft Cloud Bloom -> Target Section Name -> Cloud Dissipation Transition -->
+    <!-- Dream 2.0 Editorial Cloud Curtain: Original 5-cloud layout with redrawn silky silhouettes & 5-petal plum blossoms -->
     <div
       class="page-cloud-curtain"
       id="page-cloud-curtain"
@@ -146,111 +159,130 @@ const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).toStri
       <div class="curtain-veil"></div>
       <div class="curtain-prism-rays"></div>
 
-      <!-- Soft overlapping cumulus puffs that bloom in place and gently dissolve -->
+      <!-- Top-left editorial silky cumulus -->
       <svg class="curtain-puff puff-tl" viewBox="0 0 680 380" fill="none">
         <defs>
-          <linearGradient id="puff-grad-a" x1="0.2" y1="0" x2="0.5" y2="1">
+          <linearGradient id="dream-cloud-main" x1="0.2" y1="0" x2="0.55" y2="1">
             <stop offset="0%" stop-color="var(--curtain-cloud-main)" />
             <stop offset="68%" stop-color="var(--curtain-cloud-back)" />
             <stop offset="100%" stop-color="var(--curtain-cloud-shade)" />
           </linearGradient>
-          <linearGradient id="puff-grad-soft" x1="0.5" y1="0" x2="0.5" y2="1">
+          <linearGradient id="dream-cloud-soft" x1="0.5" y1="0" x2="0.5" y2="1">
             <stop offset="0%" stop-color="var(--curtain-cloud-main)" stop-opacity="0.92" />
-            <stop offset="100%" stop-color="var(--curtain-cloud-shade)" stop-opacity="0.55" />
+            <stop offset="100%" stop-color="var(--curtain-cloud-shade)" stop-opacity="0.58" />
           </linearGradient>
-          <linearGradient id="curtain-prism-edge" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#52b8ff" />
-            <stop offset="35%" stop-color="#98f2e8" />
-            <stop offset="68%" stop-color="#ffe18f" />
-            <stop offset="100%" stop-color="#f7a8b8" />
+          <linearGradient id="dream-rim-stroke" x1="0" y1="0" x2="1" y2="0.4">
+            <stop offset="0%" stop-color="var(--curtain-rim-azure)" />
+            <stop offset="55%" stop-color="var(--curtain-rim-azure)" stop-opacity="0.35" />
+            <stop offset="100%" stop-color="var(--curtain-rim-gold)" />
           </linearGradient>
         </defs>
         <path
-          d="M36 306C8 306 -4 274 6 236C16 198 52 174 92 178C114 114 176 70 248 76C296 80 338 106 364 146C396 116 442 98 490 106C558 116 610 166 620 228C648 222 674 238 678 266C682 292 660 306 628 306H36Z"
-          fill="url(#puff-grad-a)"
-          stroke="url(#curtain-prism-edge)"
-          stroke-width="1.6"
-          stroke-opacity="0.58"
+          d="M28 312C8 312 -2 288 8 256C18 224 52 204 90 206C114 146 178 104 252 110C302 114 342 138 370 172C404 140 452 124 504 134C568 146 614 192 624 246C652 242 674 258 676 282C678 302 658 312 630 312H28Z"
+          fill="url(#dream-cloud-main)"
+          stroke="url(#dream-rim-stroke)"
+          stroke-width="1.25"
         />
       </svg>
 
+      <!-- Top-right editorial silky cumulus -->
       <svg class="curtain-puff puff-tr" viewBox="0 0 680 380" fill="none">
         <path
-          d="M44 306C12 306 -4 276 6 238C16 202 50 180 88 184C112 122 172 80 242 86C292 90 334 118 358 156C390 124 436 108 484 114C552 124 604 172 614 232C644 228 672 244 676 270C680 294 658 306 626 306H44Z"
-          fill="url(#puff-grad-a)"
-          stroke="url(#curtain-prism-edge)"
-          stroke-width="1.6"
-          stroke-opacity="0.58"
+          d="M42 312C14 312 -2 288 8 256C18 226 52 206 90 210C118 150 180 112 252 118C300 122 340 146 366 180C402 146 448 130 500 138C564 148 612 194 622 248C648 244 672 260 676 284C678 302 658 312 628 312H42Z"
+          fill="url(#dream-cloud-main)"
+          stroke="url(#dream-rim-stroke)"
+          stroke-width="1.25"
         />
       </svg>
 
-      <!-- Sculpted two-layer central cumulus with high balanced center crest -->
+      <!-- Layered central editorial silky cumulus framing the destination emblem -->
       <svg class="curtain-puff puff-center" viewBox="0 0 920 460" fill="none">
-        <!-- Soft rear cloud aura for volumetric depth -->
         <path
-          d="M110 380C56 380 26 342 36 292C46 246 86 218 134 222C162 146 236 96 322 104C360 58 414 34 472 36C536 38 594 70 628 122C668 106 716 110 756 136C806 168 836 222 840 282C872 280 898 302 900 334C902 364 878 380 842 380H110Z"
-          fill="url(#puff-grad-soft)"
+          d="M108 386C56 386 24 352 36 304C48 260 88 234 136 238C168 164 244 116 332 122C374 78 428 56 486 58C550 60 604 92 638 140C682 124 730 128 768 154C814 186 840 238 844 294C874 292 898 312 900 342C902 370 878 386 844 386H108Z"
+          fill="url(#dream-cloud-soft)"
+          stroke="url(#dream-rim-stroke)"
+          stroke-width="1.1"
         />
-        <!-- Crisp foreground central cloud crest -->
         <path
-          d="M84 378C36 378 12 344 22 296C32 252 70 226 116 230C140 162 204 116 282 120C324 72 388 46 460 48C534 50 598 84 636 138C676 122 722 126 760 150C808 180 836 232 840 288C872 284 898 304 902 336C906 364 882 378 846 378H84Z"
-          fill="url(#puff-grad-a)"
-          stroke="url(#curtain-prism-edge)"
-          stroke-width="2"
-          stroke-opacity="0.72"
-        />
-        <!-- Subtle inner highlight arc -->
-        <path
-          d="M312 128C346 88 400 66 460 68C520 70 572 96 606 140"
-          stroke="rgba(255,255,255,0.72)"
-          stroke-width="2"
-          stroke-linecap="round"
+          d="M84 384C36 384 12 352 24 306C36 264 74 240 120 244C148 178 214 136 292 140C336 92 398 68 468 70C540 72 602 104 638 156C680 140 726 144 762 168C808 198 836 246 840 298C870 296 896 314 900 344C904 370 880 384 846 384H84Z"
+          fill="url(#dream-cloud-main)"
+          stroke="url(#dream-rim-stroke)"
+          stroke-width="1.35"
         />
       </svg>
 
+      <!-- Bottom-left editorial silky cumulus -->
       <svg class="curtain-puff puff-bl" viewBox="0 0 680 360" fill="none">
         <path
-          d="M32 302C4 302 -6 272 4 234C14 198 48 176 88 180C112 120 172 78 242 84C292 88 334 116 358 156C390 126 436 108 486 114C554 124 606 172 616 232C644 228 672 244 676 270C680 292 658 302 628 302H32Z"
-          fill="url(#puff-grad-a)"
-          stroke="url(#curtain-prism-edge)"
-          stroke-width="1.6"
-          stroke-opacity="0.56"
+          d="M30 306C6 306 -4 282 6 248C16 216 50 198 90 202C116 146 178 108 248 114C298 118 338 144 364 178C398 148 446 132 496 140C560 150 608 194 618 246C646 242 672 258 676 280C678 298 656 306 628 306H30Z"
+          fill="url(#dream-cloud-main)"
+          stroke="url(#dream-rim-stroke)"
+          stroke-width="1.25"
         />
       </svg>
 
+      <!-- Bottom-right editorial silky cumulus -->
       <svg class="curtain-puff puff-br" viewBox="0 0 680 360" fill="none">
         <path
-          d="M40 302C10 302 -6 272 4 234C14 198 48 176 88 180C112 122 172 82 242 88C292 92 334 118 358 158C390 128 436 112 484 118C552 128 604 176 614 234C642 230 670 246 674 270C678 292 656 302 626 302H40Z"
-          fill="url(#puff-grad-a)"
-          stroke="url(#curtain-prism-edge)"
-          stroke-width="1.6"
-          stroke-opacity="0.56"
+          d="M38 306C10 306 -4 282 6 248C16 216 50 198 90 202C116 148 178 112 248 118C298 122 338 146 364 180C398 150 446 136 494 142C558 152 606 196 616 248C644 244 670 260 674 280C678 298 656 306 626 306H38Z"
+          fill="url(#dream-cloud-main)"
+          stroke="url(#dream-rim-stroke)"
+          stroke-width="1.25"
         />
       </svg>
 
-      <!-- Twinkling four-point stars flanking the central cloud -->
-      <span class="curtain-sparkle sp-1" aria-hidden="true">✦</span>
-      <span class="curtain-sparkle sp-2" aria-hidden="true">✧</span>
-      <span class="curtain-sparkle sp-3" aria-hidden="true">✦</span>
+      <!-- Flanking 5-petal plum blossom silhouettes (replacing ✦/✧ stars) -->
+      <svg class="curtain-blossom-accent sp-1" viewBox="0 0 24 24" fill="currentColor">
+        <circle cx="12" cy="5.8" r="3.1" />
+        <circle cx="17.9" cy="10.1" r="3.1" />
+        <circle cx="15.6" cy="17" r="3.1" />
+        <circle cx="8.4" cy="17" r="3.1" />
+        <circle cx="6.1" cy="10.1" r="3.1" />
+        <circle cx="12" cy="12" r="2.1" fill="var(--curtain-cloud-main)" />
+      </svg>
+      <svg class="curtain-blossom-accent sp-2" viewBox="0 0 24 24" fill="currentColor">
+        <circle cx="12" cy="5.8" r="3.1" />
+        <circle cx="17.9" cy="10.1" r="3.1" />
+        <circle cx="15.6" cy="17" r="3.1" />
+        <circle cx="8.4" cy="17" r="3.1" />
+        <circle cx="6.1" cy="10.1" r="3.1" />
+        <circle cx="12" cy="12" r="2.1" fill="var(--curtain-cloud-main)" />
+      </svg>
+      <svg class="curtain-blossom-accent sp-3" viewBox="0 0 24 24" fill="currentColor">
+        <circle cx="12" cy="5.8" r="3.1" />
+        <circle cx="17.9" cy="10.1" r="3.1" />
+        <circle cx="15.6" cy="17" r="3.1" />
+        <circle cx="8.4" cy="17" r="3.1" />
+        <circle cx="6.1" cy="10.1" r="3.1" />
+        <circle cx="12" cy="12" r="2.1" fill="var(--curtain-cloud-main)" />
+      </svg>
 
-      <!-- Center Destination Section Title nestled comfortably inside the central cloud body -->
+      <!-- Destination Section Emblem centered cleanly inside central cumulus -->
       <div class="curtain-emblem">
         <span class="curtain-sub" id="curtain-sub">HOME</span>
         <div class="curtain-title-row">
-          <svg class="curtain-prism-gem" viewBox="0 0 44 56" fill="none">
-            <polygon points="22,2 42,24 22,54 2,24" fill="url(#curtain-prism-edge)" fill-opacity="0.44" stroke="url(#curtain-prism-edge)" stroke-width="1.8" />
-            <polyline points="22,2 22,54" stroke="rgba(255,255,255,0.9)" stroke-width="1.15" />
-            <polyline points="2,24 22,30 42,24" stroke="rgba(255,255,255,0.8)" stroke-width="1.15" />
+          <svg class="curtain-blossom-emblem is-azure" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="5.8" r="3.2" />
+            <circle cx="17.9" cy="10.1" r="3.2" />
+            <circle cx="15.6" cy="17" r="3.2" />
+            <circle cx="8.4" cy="17" r="3.2" />
+            <circle cx="6.1" cy="10.1" r="3.2" />
+            <circle cx="12" cy="12" r="2.1" fill="var(--curtain-cloud-main)" />
           </svg>
           <span class="curtain-word" id="curtain-title">首页</span>
-          <span class="curtain-star">✦</span>
+          <svg class="curtain-blossom-emblem is-gold" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="5.8" r="3.2" />
+            <circle cx="17.9" cy="10.1" r="3.2" />
+            <circle cx="15.6" cy="17" r="3.2" />
+            <circle cx="8.4" cy="17" r="3.2" />
+            <circle cx="6.1" cy="10.1" r="3.2" />
+            <circle cx="12" cy="12" r="2.1" fill="var(--curtain-cloud-main)" />
+          </svg>
         </div>
         <span class="curtain-hairline" aria-hidden="true"></span>
       </div>
     </div>
 
-    <div class="route-prism-bar" id="route-prism-bar" transition:persist="route-prism-bar" aria-hidden="true"></div>
-    <div class="protect-toast" id="protect-toast" transition:persist="protect-toast" role="status" aria-live="polite"></div>
     <PrismClouds />
     <slot />
     <BackToTop />
@@ -261,35 +293,9 @@ const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).toStri
         window.__katsiyBaseRuntimeBound = true;
 
         let revealObserver = null;
-        let curtainTimer = 0;
-        let protectToastTimer = 0;
-
-        const PROTECT_SELECTOR =
-          'img, video, .hero-stage, .hero-media, .lightbox-stage, .tilt-card, .tilt-stage, .photo-frame, .art-frame, .art-page-frame, .comm-frame, .zoom-trigger, .persona-frame, .timeline-thumb, .stage-cover-link, .echo-merch-item, .dream-frame-wrap, .sticker-cell, .connect-avatar';
-
-        const showProtectToast = (message) => {
-          const toast = document.getElementById('protect-toast');
-          if (!toast) return;
-          toast.textContent = message;
-          toast.classList.add('is-visible');
-          window.clearTimeout(protectToastTimer);
-          protectToastTimer = window.setTimeout(() => {
-            toast.classList.remove('is-visible');
-          }, 1900);
-        };
-
-        document.addEventListener('contextmenu', (event) => {
-          const target = event.target instanceof Element ? event.target.closest(PROTECT_SELECTOR) : null;
-          if (!target) return;
-          event.preventDefault();
-          showProtectToast('图片仅供展示，请勿盗用 · © Cloud Prism');
-        });
-
-        document.addEventListener('dragstart', (event) => {
-          const target = event.target instanceof Element ? event.target.closest(PROTECT_SELECTOR) : null;
-          if (!target) return;
-          event.preventDefault();
-        });
+        let curtainRevealDelay = 0;
+        let curtainIdleTimer = 0;
+        let curtainFailsafeTimer = 0;
 
         const initReveals = () => {
           if (revealObserver) {
@@ -307,53 +313,59 @@ const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).toStri
               entries.forEach((entry) => {
                 if (entry.isIntersecting) {
                   entry.target.classList.add('is-visible');
+                  revealObserver?.unobserve(entry.target);
                 }
               });
             },
-            { rootMargin: '60px 0px -12px 0px', threshold: 0.01 }
+            { rootMargin: '80px 0px -8px 0px', threshold: 0.01 }
           );
-          items.forEach((el) => revealObserver.observe(el));
-        };
-
-        const setRouteState = (state) => {
-          const bar = document.getElementById('route-prism-bar');
-          if (bar) bar.dataset.state = state;
+          items.forEach((el) => {
+            const rect = el.getBoundingClientRect();
+            if (rect.top < window.innerHeight + 100 && rect.bottom > -40) {
+              el.classList.add('is-visible');
+            } else {
+              revealObserver.observe(el);
+            }
+          });
         };
 
         const resolveRouteLabel = (urlInput) => {
           const t = (key, fallback) =>
             (window.__katsiyI18n && window.__katsiyI18n.t(key)) || fallback;
-          const isEn = window.__katsiyI18n && window.__katsiyI18n.getLang() === 'en';
           try {
             const u = new URL(urlInput, window.location.origin);
             const path = u.pathname.replace(/\/+$/, '') || '/';
             if (path === '/' && u.hash === '#persona')
-              return { title: t('persona.title', '角色档案'), sub: isEn ? '角色档案' : 'PERSONA' };
+              return { title: t('persona.title', '角色档案'), sub: 'PERSONA' };
             if (path === '/' || path === '/index.html')
-              return { title: t('nav.home', '首页'), sub: isEn ? '首页' : 'HOME' };
+              return { title: t('nav.home', '首页'), sub: 'HOME' };
             if (path.startsWith('/card'))
-              return { title: t('nav.card', '名片'), sub: isEn ? '个人名片' : 'PROFILE CARD' };
+              return { title: t('nav.card', '名片'), sub: 'PROFILE CARD' };
             if (path.startsWith('/creations'))
-              return { title: t('nav.creations', '造物'), sub: isEn ? '造物' : 'CREATIONS' };
+              return { title: t('nav.creations', '造物'), sub: 'CREATIONS' };
             if (path.startsWith('/photography'))
-              return { title: t('nav.photography', '摄影'), sub: isEn ? '摄影档案' : 'PHOTOGRAPHY' };
+              return { title: t('nav.photography', '摄影'), sub: 'PHOTOGRAPHY' };
             if (path.startsWith('/gallery'))
-              return { title: t('nav.gallery', '稿件'), sub: isEn ? '稿件展示' : 'GALLERY' };
+              return { title: t('nav.gallery', '稿件'), sub: 'GALLERY' };
             if (path.startsWith('/articles'))
-              return { title: t('nav.articles', '文章'), sub: isEn ? '云端随笔' : 'JOURNAL' };
+              return { title: t('nav.articles', '文章'), sub: 'JOURNAL' };
             if (path.startsWith('/friends'))
-              return { title: t('nav.friends', '友链'), sub: isEn ? '友情链接' : 'FRIENDS' };
+              return { title: t('nav.friends', '友链'), sub: 'FRIENDS' };
             if (path.startsWith('/guestbook'))
-              return { title: t('nav.guestbook', '留言板'), sub: isEn ? '留言板' : 'GUESTBOOK' };
+              return { title: t('nav.guestbook', '留言板'), sub: 'GUESTBOOK' };
+            if (path.startsWith('/credits'))
+              return {
+                title: t('curtain.creditsLabel', t('nav.credits', '鸣谢')),
+                sub: t('curtain.creditsSub', 'CREDITS'),
+              };
           } catch {}
-          return { title: t('nav.home', '首页'), sub: isEn ? '首页' : 'HOME' };
+          return { title: t('nav.home', '首页'), sub: 'HOME' };
         };
 
-        let curtainRevealDelay = 0;
-        // Soft Cloud Bloom -> Target Section Name -> Cloud Dissipation
+        // Unhurried editorial cloud-curtain ceremony (~1180ms total: 400ms bloom + 200ms hold + 580ms dissolve)
         document.addEventListener('astro:before-preparation', (event) => {
-          setRouteState('loading');
           const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          window.clearTimeout(curtainFailsafeTimer);
           const curtain = document.getElementById('page-cloud-curtain');
           if (reduced || !curtain) return;
 
@@ -363,43 +375,47 @@ const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).toStri
           if (titleEl) titleEl.textContent = label.title;
           if (subEl) subEl.textContent = label.sub;
 
-          window.clearTimeout(curtainTimer);
           window.clearTimeout(curtainRevealDelay);
+          window.clearTimeout(curtainIdleTimer);
+          window.clearTimeout(curtainFailsafeTimer);
+          document.documentElement.dataset.curtainActive = 'true';
           curtain.dataset.phase = 'cover';
+
+          // Safety reset if a navigation is aborted mid-flight
+          curtainFailsafeTimer = window.setTimeout(() => {
+            if (curtain.dataset.phase === 'cover') {
+              curtain.dataset.phase = 'idle';
+              delete document.documentElement.dataset.curtainActive;
+            }
+          }, 2600);
 
           if (event && typeof event.loader === 'function') {
             const origLoader = event.loader;
             event.loader = async () => {
               await Promise.all([
                 origLoader(),
-                new Promise((resolve) => window.setTimeout(resolve, 520)),
+                new Promise((resolve) => window.setTimeout(resolve, 400)),
               ]);
             };
           }
         });
 
-        document.addEventListener('astro:after-swap', () => {
-          setRouteState('finishing');
-        });
-
         document.addEventListener('astro:page-load', () => {
           initReveals();
-          setRouteState('done');
 
+          window.clearTimeout(curtainFailsafeTimer);
           const curtain = document.getElementById('page-cloud-curtain');
           if (curtain && curtain.dataset.phase === 'cover') {
             curtainRevealDelay = window.setTimeout(() => {
               curtain.dataset.phase = 'reveal';
-              curtainTimer = window.setTimeout(() => {
+              curtainIdleTimer = window.setTimeout(() => {
                 curtain.dataset.phase = 'idle';
-              }, 760);
+                delete document.documentElement.dataset.curtainActive;
+              }, 580);
             }, 200);
+          } else {
+            delete document.documentElement.dataset.curtainActive;
           }
-
-          window.setTimeout(() => {
-            const bar = document.getElementById('route-prism-bar');
-            if (bar && bar.dataset.state === 'done') bar.dataset.state = 'idle';
-          }, 420);
         });
 
         initReveals();
@@ -410,6 +426,19 @@ const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).toStri
       (() => {
         const VALID = new Set(languages.map((l) => l.code));
         const LANG_MAP = Object.fromEntries(languages.map((l) => [l.code, l]));
+        const ROUTE_TITLE_KEYS = {
+          '/': 'title.home',
+          '/index.html': 'title.home',
+          '/card': 'title.card',
+          '/creations': 'title.creations',
+          '/photography': 'title.photography',
+          '/gallery': 'title.gallery',
+          '/articles': 'title.articles',
+          '/friends': 'title.friends',
+          '/guestbook': 'title.guestbook',
+          '/credits': 'title.credits',
+          '/404': 'title.404',
+        };
 
         const getLang = () => {
           const cur = document.documentElement.dataset.lang;
@@ -424,6 +453,15 @@ const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).toStri
         const t = (key, lang = getLang()) => {
           const dict = translations[lang] || translations['zh-CN'];
           return (dict && dict[key]) || (translations['zh-CN'] && translations['zh-CN'][key]) || '';
+        };
+
+        const resolveTitleKey = () => {
+          const explicit =
+            document.documentElement.getAttribute('data-i18n-title') ||
+            document.querySelector('[data-i18n-title]')?.getAttribute('data-i18n-title');
+          if (explicit) return explicit;
+          const cleanPath = window.location.pathname.replace(/\/+$/, '') || '/';
+          return ROUTE_TITLE_KEYS[cleanPath] || '';
         };
 
         const applyLang = (langInput) => {
@@ -445,6 +483,19 @@ const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).toStri
             const val = t(key, lang);
             if (val) el.setAttribute('aria-label', val);
           });
+
+          document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+            const key = el.getAttribute('data-i18n-placeholder');
+            if (!key) return;
+            const val = t(key, lang);
+            if (val) el.setAttribute('placeholder', val);
+          });
+
+          const titleKey = resolveTitleKey();
+          if (titleKey) {
+            const translatedTitle = t(titleKey, lang);
+            if (translatedTitle) document.title = translatedTitle;
+          }
 
           const themeLabel = document.getElementById('theme-label');
           if (themeLabel) {
